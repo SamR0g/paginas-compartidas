@@ -89,7 +89,7 @@ export function AddBookPage() {
           </form>
 
           {submitted && results.isLoading && <Spinner />}
-          {results.isError && <ErrorState title="No pudimos buscar" description="Google Books no respondió. Intenta de nuevo o agrégalo a mano." onRetry={() => results.refetch()} />}
+          {results.isError && <ErrorState title="No pudimos buscar" description="Ni Google Books ni Open Library respondieron. Intenta de nuevo o agrégalo a mano." onRetry={() => results.refetch()} />}
           {results.data && results.data.length === 0 && <EmptyState title="Sin resultados" description="Prueba con otro título o agrégalo a mano." />}
           <ul className="space-y-4">
             {results.data?.map((draft) => (

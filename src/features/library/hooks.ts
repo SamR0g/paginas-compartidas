@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { BookDraft } from './google'
-import { searchGoogleBooks } from './google'
+import { searchBooks } from './google'
 import { addBookToCatalog, fetchBook, fetchCatalog, fetchMyEntry, fetchMyShelf, removeEntry, saveEntry, type EntryPatch } from './api'
 import type { UserBook } from '@/types'
 
@@ -31,7 +31,7 @@ export const useMyEntry = (userId: string, bookId: string | undefined) =>
 export const useGoogleSearch = (query: string) =>
   useQuery({
     queryKey: libraryKeys.google(query.trim().toLowerCase()),
-    queryFn: ({ signal }) => searchGoogleBooks(query, signal),
+    queryFn: ({ signal }) => searchBooks(query, signal),
     enabled: query.trim().length >= 3,
     staleTime: 5 * 60_000,
     retry: 1,

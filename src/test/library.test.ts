@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }))
 
 import { datesForStatus, escapeLike } from '@/features/library/api'
-import { normalizeVolume } from '@/features/library/google'
+import { normalizeOpenLibraryDoc, normalizeVolume } from '@/features/library/google'
 
 describe('normalizeVolume', () => {
   it('convierte un resultado de Google Books', () => {
@@ -57,5 +57,33 @@ describe('datesForStatus', () => {
 describe('escapeLike', () => {
   it('quita comodines y separadores de filtros', () => {
     expect(escapeLike('50% (a,b)_')).toBe('50   a b')
+  })
+})
+
+describe('normalizeOpenLibraryDoc', () => {
+  it('convierte un resultado de Open Library', () => {
+    expect(
+      normalizeOpenLibraryDoc({
+        key: '/works/OL45883W',
+        title: 'El resplandor',
+        author_name: ['Stephen King'],
+        first_publish_year: 1977,
+        cover_i: 123,
+        isbn: ['bad', '8401337453', '9788401337451'],
+        number_of_pages_median: 480,
+        language: ['spa'],
+      }),
+    ).toMatchObject({
+      title: 'El resplandor',
+      google_books_id: 'ol:OL45883W',
+      isbn: '9788401337451',
+      cover_url: 'https://covers.openlibrary.org/b/id/123-M.jpg',
+      page_count: 480,
+      published_year: 1977,
+    })
+  })
+  it('descarta lo que no tiene título o clave', () => {
+    expect(normalizeOpenLibraryDoc({ title: 'x' })).toBeNull()
+    expect(normalizeOpenLibraryDoc({ key: '/works/OL1W' })).toBeNull()
   })
 })
