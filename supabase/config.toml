@@ -1,0 +1,30 @@
+# Configuración para desarrollo local con la CLI de Supabase (supabase start).
+# En el proyecto alojado, estas opciones se cambian en el Dashboard (ver README).
+
+project_id = "paginas-compartidas"
+
+[auth]
+# Sin registro público: las cuentas solo nacen desde accept-invitation.
+enable_signup = false
+enable_anonymous_sign_ins = false
+minimum_password_length = 10
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+
+[auth.email]
+enable_signup = false
+enable_confirmations = false
+
+# Las funciones verifican la sesión por dentro (ver _shared/supabase.ts), porque las
+# claves nuevas sb_publishable_/sb_secret_ no son JWT y el gateway no las validaría.
+[functions.create-invitation]
+verify_jwt = false
+
+[functions.check-invitation]
+verify_jwt = false
+
+[functions.accept-invitation]
+verify_jwt = false
+
+[functions.manage-member]
+verify_jwt = false

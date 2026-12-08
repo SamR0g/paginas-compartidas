@@ -1,0 +1,62 @@
+import { createBrowserRouter, type RouteObject } from 'react-router-dom'
+import { FullScreenLoader } from '@/components/ui/Spinner'
+import { AdminLayout } from './layouts/AdminLayout'
+import { AppLayout } from './layouts/AppLayout'
+import { AuthLayout } from './layouts/AuthLayout'
+import { RedirectIfSignedIn, RequireAuth, RequireOnboarded, RequireRole } from './guards/guards'
+
+/** Carga diferida por página: el primer pintado solo descarga lo necesario. */
+const page = <T extends Record<string, unknown>>(load: () => Promise<T>, name: keyof T): RouteObject['lazy'] =>
+  async () => ({ Component: (await load())[name] as React.ComponentType })
+
+const routes: RouteObject[] = [
+  {
+    element: <AuthLayout />,
+    children: [
+      {
+        // Solo /entrar redirige si ya hay sesión. /invitacion y /recuperar crean o cambian
+        // la sesión durante su propio flujo y no deben ser interrumpidas.
+        element: <RedirectIfSignedIn />,
+        children: [{ path: '/entrar', lazy: page(() => import('@/pages/auth/LoginPage'), 'LoginPage') }],
+      },
+      { path: '/invitacion/:token', lazy: page(() => import('@/pages/auth/AcceptInvitationPage'), 'AcceptInvitationPage') },
+      { path: '/recuperar', lazy: page(() => import('@/pages/auth/RecoverPage'), 'RecoverPage') },
+    ],
+  },
+  {
+    element: <RequireAuth />,
+    children: [
+      { path: '/bienvenida', lazy: page(() => import('@/pages/onboarding/WelcomePage'), 'WelcomePage') },
+      {
+        element: <RequireOnboarded />,
+        children: [
+          {
+            element: <AppLayout />,
+            children: [
+              { index: true, lazy: page(() => import('@/pages/dashboard/HomePage'), 'HomePage') },
+              { path: 'perfil', lazy: page(() => import('@/pages/profile/ProfilePage'), 'ProfilePage') },
+              { path: 'u/:username', lazy: page(() => import('@/pages/profile/MemberProfilePage'), 'MemberProfilePage') },
+            ],
+          },
+          {
+            element: <RequireRole roles={['admin']} />,
+            children: [
+              {
+                path: 'admin',
+                element: <AdminLayout />,
+                children: [
+                  { index: true, lazy: page(() => import('@/pages/admin/MembersPage'), 'MembersPage') },
+                  { path: 'invitaciones', lazy: page(() => import('@/pages/admin/InvitationsPage'), 'InvitationsPage') },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  { path: '*', lazy: page(() => import('@/pages/NotFoundPage'), 'NotFoundPage') },
+]
+
+// HydrateFallback: pantalla de carga mientras se descarga la primera página (carga diferida).
+export const router = createBrowserRouter([{ HydrateFallback: FullScreenLoader, children: routes }])
