@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Alert'
+import { ProgressSection } from './ProgressSection'
 import { useMyEntry, useRemoveEntry, useSaveEntry } from '../hooks'
 import { STATUS_LABELS, type ReadingStatus } from '@/types'
 import { cn } from '@/utils/cn'
@@ -8,7 +9,7 @@ import { cn } from '@/utils/cn'
 const ORDER: ReadingStatus[] = ['want_to_read', 'reading', 'read', 'abandoned']
 
 /** Estado de lectura y calificación de un libro en la biblioteca personal (privada). */
-export function StatusPicker({ userId, bookId }: { userId: string; bookId: string }) {
+export function StatusPicker({ userId, bookId, pageCount }: { userId: string; bookId: string; pageCount: number | null }) {
   const entryQuery = useMyEntry(userId, bookId)
   const entry = entryQuery.data ?? null
   const save = useSaveEntry(userId, bookId, entry)
@@ -28,7 +29,7 @@ export function StatusPicker({ userId, bookId }: { userId: string; bookId: strin
             variant={entry?.status === status ? 'primary' : 'secondary'}
             aria-pressed={entry?.status === status}
             disabled={save.isPending || entryQuery.isLoading}
-            onClick={() => save.mutate({ status })}
+            onClick={() => save.mutate({ status, pageCount })}
           >
             {STATUS_LABELS[status]}
           </Button>
@@ -53,11 +54,14 @@ export function StatusPicker({ userId, bookId }: { userId: string; bookId: strin
               </button>
             ))}
           </div>
-          <p className="text-sm text-ink-soft">Solo tú ves tu estado y tu calificación.</p>
+          <p className="text-sm text-ink-soft">Tu calificación y tus fechas son privadas.</p>
           <Button variant="ghost" size="sm" loading={remove.isPending} onClick={() => remove.mutate()}>
             Quitar de mi biblioteca
           </Button>
         </div>
+      )}
+      {entry && (entry.status === 'reading' || (entry.current_page ?? 0) > 0) && (
+        <ProgressSection userId={userId} bookId={bookId} pageCount={pageCount} entry={entry} />
       )}
       {error && <Alert tone="error">No se pudo guardar. Intenta de nuevo.</Alert>}
     </section>

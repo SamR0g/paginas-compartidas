@@ -66,5 +66,7 @@ export interface UserBook {
   rating: number | null
   started_at: string | null
   finished_at: string | null
+  current_page: number | null
+  share_progress: boolean
   created_at: string
 }
