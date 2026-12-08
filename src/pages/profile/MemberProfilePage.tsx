@@ -3,6 +3,9 @@ import { ArrowLeft } from 'lucide-react'
 import { useAuth } from '@/app/providers/AuthProvider'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Spinner } from '@/components/ui/Spinner'
+import { Card } from '@/components/ui/Card'
+import { BadgeGrid } from '@/features/gamification/components/BadgeGrid'
+import { useBadges } from '@/features/gamification/hooks'
 import { ProfileSummary } from '@/features/profile/components/ProfileSummary'
 import { useProfileByUsername } from '@/features/profile/hooks'
 
@@ -11,6 +14,7 @@ export function MemberProfilePage() {
   const { username } = useParams()
   const { profile: me } = useAuth()
   const query = useProfileByUsername(username)
+  const badges = useBadges(query.data?.id)
 
   if (query.isLoading) return <div className="grid place-items-center py-20"><Spinner className="size-7" /></div>
   if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />
@@ -26,6 +30,10 @@ export function MemberProfilePage() {
         Volver
       </Link>
       <ProfileSummary profile={query.data} />
+      <Card className="space-y-4">
+        <h2 className="text-2xl">Insignias</h2>
+        <BadgeGrid earned={new Set((badges.data ?? []).map((b) => b.badge_key))} showLocked={false} />
+      </Card>
     </div>
   )
 }

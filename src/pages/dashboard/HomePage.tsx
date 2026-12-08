@@ -6,7 +6,7 @@ import { firstName, greetingForHour } from '@/utils/format'
 
 // Lo que viene en el producto. Es solo informativo: no son botones ni aparentan funcionar.
 const COMING_SOON = [
-  'Retos, insignias y tu pasaporte de lectura',
+  'Salas de lectura con protección de spoilers',
   'Reuniones del club y encuestas para elegir el próximo libro',
   'Nuestro año entre páginas: estadísticas del club',
 ]
@@ -28,7 +28,7 @@ export function HomePage() {
 
       <Card className="space-y-4">
         <h2 className="text-2xl">Seguimos construyendo el club</h2>
-        <p className="text-ink-soft">Ya funcionan tu perfil, la biblioteca, el avance de lectura y la comunidad. Lo siguiente en llegar:</p>
+        <p className="text-ink-soft">Ya funcionan la biblioteca, el avance, la comunidad, los retos con insignias y las notificaciones. Lo siguiente en llegar:</p>
         <ul className="space-y-2.5">
           {COMING_SOON.map((item) => (
             <li key={item} className="flex items-start gap-3 text-[0.95rem]">

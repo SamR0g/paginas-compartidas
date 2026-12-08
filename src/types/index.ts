@@ -97,3 +97,32 @@ export interface PostComment {
   created_at: string
   author: Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_path'> | null
 }
+
+export type NotificationType = 'post' | 'comment' | 'like' | 'progress_shared' | 'badge' | 'challenge'
+
+export interface AppNotification {
+  id: string
+  type: NotificationType
+  post_id: string | null
+  book_id: string | null
+  challenge_id: string | null
+  badge_key: string | null
+  created_at: string
+  read_at: string | null
+  actor: { full_name: string; username: string | null } | null
+  book: { title: string } | null
+  challenge: { title: string } | null
+}
+
+export type BadgeKey = 'first_book' | 'five_books' | 'ten_books' | 'first_review' | 'talkative' | 'streak_7'
+
+export interface Challenge {
+  id: string
+  title: string
+  description: string | null
+  goal_books: number
+  starts_on: string
+  ends_on: string
+  created_by: string | null
+  created_at: string
+}

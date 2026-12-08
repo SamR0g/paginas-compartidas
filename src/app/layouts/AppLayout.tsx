@@ -7,6 +7,7 @@ import { Brand } from '@/components/ui/Brand'
 import { ThemeToggle } from '@/components/navigation/ThemeToggle'
 import { navItemsFor } from '@/components/navigation/nav-items'
 import { OfflineBanner } from '@/components/feedback/OfflineBanner'
+import { NotificationBell } from '@/features/notifications/components/NotificationBell'
 import { useAvatarUrl } from '@/features/profile/hooks'
 import { cn } from '@/utils/cn'
 
@@ -49,6 +50,7 @@ export function AppLayout() {
               <p className="truncate text-sm font-medium">{profile.full_name}</p>
               {profile.username && <p className="truncate text-xs text-ink-soft">@{profile.username}</p>}
             </div>
+            <NotificationBell />
             <ThemeToggle />
           </div>
           <button
@@ -66,7 +68,10 @@ export function AppLayout() {
         {/* Barra superior (móvil) */}
         <header className="pt-safe sticky top-0 z-30 flex items-center justify-between border-b border-line bg-paper/90 px-4 backdrop-blur lg:hidden">
           <Brand className="py-3 [&_span]:text-lg" />
-          <ThemeToggle />
+          <div className="flex items-center">
+            <NotificationBell />
+            <ThemeToggle />
+          </div>
         </header>
 
         <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-12">

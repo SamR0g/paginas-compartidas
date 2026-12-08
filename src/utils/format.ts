@@ -43,3 +43,14 @@ export function timeAgo(value: string | Date, now: Date = new Date()): string {
   if (days < 7) return `hace ${days} d`
   return new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeZone: TIME_ZONE }).format(new Date(value))
 }
+
+/** Fecha de hoy (AAAA-MM-DD) en la zona horaria del club. */
+export function todayISO(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(now)
+}
+
+/** "8 dic" / "8 dic 2026" para una fecha AAAA-MM-DD (sin desfase por zona horaria). */
+export function formatDateOnly(value: string): string {
+  const [y, m, d] = value.split('-').map(Number)
+  return new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(Date.UTC(y!, (m ?? 1) - 1, d ?? 1)))
+}
