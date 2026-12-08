@@ -1,0 +1,89 @@
+import { supabase } from '@/integrations/supabase/client'
+import type { Post, PostComment, PostKind } from '@/types'
+
+export const PAGE_SIZE = 15
+
+const POST_SELECT =
+  'id, author_id, book_id, kind, body, rating, has_spoiler, created_at, ' +
+  'author:profiles(id, full_name, username, avatar_path), book:books(id, title, cover_url), ' +
+  'likes:post_likes(count), comments:post_comments(count)'
+
+interface RawPost extends Omit<Post, 'like_count' | 'comment_count' | 'liked_by_me'> {
+  likes: { count: number }[]
+  comments: { count: number }[]
+}
+
+export async function fetchFeed(opts: { userId: string; bookId?: string; before?: string }): Promise<Post[]> {
+  let query = supabase.from('posts').select(POST_SELECT).order('created_at', { ascending: false }).limit(PAGE_SIZE)
+  if (opts.bookId) query = query.eq('book_id', opts.bookId)
+  if (opts.before) query = query.lt('created_at', opts.before)
+  const { data, error } = await query
+  if (error) throw error
+  const rows = data as unknown as RawPost[]
+  if (rows.length === 0) return []
+
+  const { data: mine, error: likesError } = await supabase
+    .from('post_likes')
+    .select('post_id')
+    .eq('user_id', opts.userId)
+    .in('post_id', rows.map((r) => r.id))
+  if (likesError) throw likesError
+  const liked = new Set((mine ?? []).map((l) => l.post_id as string))
+
+  return rows.map(({ likes, comments, ...post }) => ({
+    ...post,
+    like_count: likes[0]?.count ?? 0,
+    comment_count: comments[0]?.count ?? 0,
+    liked_by_me: liked.has(post.id),
+  }))
+}
+
+export interface NewPost {
+  kind: PostKind
+  body: string
+  book_id: string | null
+  rating: number | null
+  has_spoiler: boolean
+}
+
+export async function createPost(authorId: string, post: NewPost): Promise<void> {
+  const { error } = await supabase.from('posts').insert({ ...post, author_id: authorId })
+  if (error) throw error
+}
+
+export async function deletePost(id: string): Promise<void> {
+  const { error } = await supabase.from('posts').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function setLike(postId: string, userId: string, like: boolean): Promise<void> {
+  if (like) {
+    const { error } = await supabase.from('post_likes').insert({ post_id: postId, user_id: userId })
+    // 23505: ya estaba marcado (doble toque); el resultado deseado ya se cumple.
+    if (error && error.code !== '23505') throw error
+  } else {
+    const { error } = await supabase.from('post_likes').delete().eq('post_id', postId).eq('user_id', userId)
+    if (error) throw error
+  }
+}
+
+export async function fetchComments(postId: string): Promise<PostComment[]> {
+  const { data, error } = await supabase
+    .from('post_comments')
+    .select('id, post_id, author_id, body, created_at, author:profiles(id, full_name, username, avatar_path)')
+    .eq('post_id', postId)
+    .order('created_at', { ascending: true })
+    .limit(200)
+  if (error) throw error
+  return data as unknown as PostComment[]
+}
+
+export async function addComment(postId: string, authorId: string, body: string): Promise<void> {
+  const { error } = await supabase.from('post_comments').insert({ post_id: postId, author_id: authorId, body })
+  if (error) throw error
+}
+
+export async function deleteComment(id: string): Promise<void> {
+  const { error } = await supabase.from('post_comments').delete().eq('id', id)
+  if (error) throw error
+}

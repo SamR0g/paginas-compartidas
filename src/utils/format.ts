@@ -30,3 +30,16 @@ export function initials(fullName: string): string {
   const letters = parts.length > 1 ? [parts[0]?.[0], parts[parts.length - 1]?.[0]] : [parts[0]?.[0]]
   return letters.filter(Boolean).join('').toUpperCase() || '?'
 }
+
+/** "hace 5 min", "hace 3 h", "hace 2 d" y, pasada una semana, la fecha corta. */
+export function timeAgo(value: string | Date, now: Date = new Date()): string {
+  const seconds = Math.max(0, Math.round((now.getTime() - new Date(value).getTime()) / 1000))
+  if (seconds < 60) return 'justo ahora'
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `hace ${minutes} min`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `hace ${hours} h`
+  const days = Math.floor(hours / 24)
+  if (days < 7) return `hace ${days} d`
+  return new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeZone: TIME_ZONE }).format(new Date(value))
+}

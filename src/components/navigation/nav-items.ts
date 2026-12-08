@@ -1,4 +1,4 @@
-import { BookOpen, Home, Shield, User, type LucideIcon } from 'lucide-react'
+import { BookOpen, Home, MessagesSquare, Shield, User, type LucideIcon } from 'lucide-react'
 import type { UserRole } from '@/types'
 
 export interface NavItem {
@@ -17,6 +17,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Inicio', icon: Home, end: true },
   { to: '/libros', label: 'Biblioteca', icon: BookOpen },
+  { to: '/comunidad', label: 'Comunidad', icon: MessagesSquare },
   { to: '/perfil', label: 'Perfil', icon: User },
   { to: '/admin', label: 'Administración', icon: Shield, roles: ['admin'] },
 ]

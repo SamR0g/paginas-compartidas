@@ -1,0 +1,77 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { PAGE_SIZE, addComment, createPost, deleteComment, deletePost, fetchComments, fetchFeed, setLike, type NewPost } from './api'
+import type { Post } from '@/types'
+
+export const communityKeys = {
+  feed: (bookId?: string) => ['feed', bookId ?? 'all'] as const,
+  comments: (postId: string) => ['comments', postId] as const,
+}
+
+export function useFeed(userId: string, bookId?: string) {
+  return useInfiniteQuery({
+    queryKey: communityKeys.feed(bookId),
+    queryFn: ({ pageParam }) => fetchFeed({ userId, bookId, before: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => (last.length === PAGE_SIZE ? last[last.length - 1]?.created_at : undefined),
+    staleTime: 20_000,
+  })
+}
+
+export function useCreatePost(userId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (post: NewPost) => createPost(userId, post),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }),
+  })
+}
+
+export function useDeletePost() {
+  const qc = useQueryClient()
+  return useMutation({ mutationFn: (id: string) => deletePost(id), onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }) })
+}
+
+type Feed = InfiniteData<Post[], string | undefined>
+
+/** Me gusta con actualización inmediata; si falla, se vuelve a pedir el estado real. */
+export function useToggleLike(userId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ postId, like }: { postId: string; like: boolean }) => setLike(postId, userId, like),
+    onMutate: ({ postId, like }) => {
+      qc.setQueriesData<Feed>({ queryKey: ['feed'] }, (old) =>
+        old && {
+          ...old,
+          pages: old.pages.map((page) =>
+            page.map((p) => (p.id === postId ? { ...p, liked_by_me: like, like_count: Math.max(0, p.like_count + (like ? 1 : -1)) } : p)),
+          ),
+        },
+      )
+    },
+    onError: () => qc.invalidateQueries({ queryKey: ['feed'] }),
+  })
+}
+
+export const useComments = (postId: string, enabled: boolean) =>
+  useQuery({ queryKey: communityKeys.comments(postId), queryFn: () => fetchComments(postId), enabled })
+
+export function useAddComment(userId: string, postId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: string) => addComment(postId, userId, body),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: communityKeys.comments(postId) })
+      void qc.invalidateQueries({ queryKey: ['feed'] })
+    },
+  })
+}
+
+export function useDeleteComment(postId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => deleteComment(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: communityKeys.comments(postId) })
+      void qc.invalidateQueries({ queryKey: ['feed'] })
+    },
+  })
+}

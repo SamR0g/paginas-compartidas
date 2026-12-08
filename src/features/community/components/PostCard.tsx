@@ -1,0 +1,106 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { EyeOff, Heart, MessageCircle, Star, Trash2 } from 'lucide-react'
+import { Avatar } from '@/components/ui/Avatar'
+import { Badge } from '@/components/ui/Badge'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { useAvatarUrl } from '@/features/profile/hooks'
+import { useDeletePost, useToggleLike } from '../hooks'
+import { Comments } from './Comments'
+import { cn } from '@/utils/cn'
+import { timeAgo } from '@/utils/format'
+import type { Post } from '@/types'
+
+export function PostCard({ post, userId, isStaff }: { post: Post; userId: string; isStaff: boolean }) {
+  const [showComments, setShowComments] = useState(false)
+  const [revealed, setRevealed] = useState(!post.has_spoiler)
+  const [confirm, setConfirm] = useState(false)
+  const like = useToggleLike(userId)
+  const remove = useDeletePost()
+  const avatar = useAvatarUrl(post.author?.avatar_path)
+  const name = post.author?.full_name ?? 'Integrante'
+  const canDelete = isStaff || post.author_id === userId
+
+  return (
+    <article className="space-y-4 rounded-card border border-line bg-surface p-5 shadow-soft">
+      <header className="flex items-start gap-3">
+        <Avatar name={name} url={avatar} size="md" />
+        <div className="min-w-0 flex-1">
+          <p className="leading-tight">
+            {post.author?.username ? (
+              <Link to={`/u/${post.author.username}`} className="font-medium hover:underline">{name}</Link>
+            ) : (
+              <span className="font-medium">{name}</span>
+            )}
+          </p>
+          <p className="text-sm text-ink-soft">{timeAgo(post.created_at)}</p>
+        </div>
+        {post.kind === 'review' && <Badge tone="bronze">Reseña</Badge>}
+        {canDelete && (
+          <button type="button" aria-label="Eliminar publicación" onClick={() => setConfirm(true)} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-danger-soft hover:text-danger">
+            <Trash2 className="size-4" aria-hidden />
+          </button>
+        )}
+      </header>
+
+      {post.book && (
+        <Link to={`/libros/${post.book.id}`} className="inline-flex max-w-full items-center gap-2 rounded-full bg-sunken px-3.5 py-1.5 text-sm hover:bg-line">
+          <span className="truncate">{post.book.title}</span>
+        </Link>
+      )}
+
+      {post.rating && (
+        <div className="flex gap-0.5" role="img" aria-label={`Calificación: ${post.rating} de 5`}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Star key={n} className={cn('size-4', post.rating! >= n ? 'fill-bronze text-bronze' : 'text-line')} aria-hidden />
+          ))}
+        </div>
+      )}
+
+      {revealed ? (
+        <p className="whitespace-pre-line break-words text-[0.98rem] leading-relaxed">{post.body}</p>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setRevealed(true)}
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-bronze/50 bg-bronze-soft px-4 text-sm font-medium"
+        >
+          <EyeOff className="size-4" aria-hidden /> Contiene spoilers · toca para ver
+        </button>
+      )}
+
+      <footer className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-pressed={post.liked_by_me}
+          aria-label={post.liked_by_me ? 'Quitar me gusta' : 'Me gusta'}
+          onClick={() => like.mutate({ postId: post.id, like: !post.liked_by_me })}
+          className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm transition hover:bg-sunken', post.liked_by_me && 'text-danger')}
+        >
+          <Heart className={cn('size-4', post.liked_by_me && 'fill-current')} aria-hidden /> {post.like_count}
+        </button>
+        <button
+          type="button"
+          aria-expanded={showComments}
+          onClick={() => setShowComments((v) => !v)}
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm transition hover:bg-sunken"
+        >
+          <MessageCircle className="size-4" aria-hidden /> {post.comment_count}
+        </button>
+      </footer>
+
+      {showComments && <Comments postId={post.id} userId={userId} isStaff={isStaff} />}
+
+      <ConfirmDialog
+        open={confirm}
+        title="¿Eliminar esta publicación?"
+        description="Se borra para todo el club junto con sus comentarios. No se puede deshacer."
+        confirmLabel="Eliminar"
+        tone="danger"
+        loading={remove.isPending}
+        onCancel={() => setConfirm(false)}
+        onConfirm={() => remove.mutate(post.id, { onSettled: () => setConfirm(false) })}
+      />
+    </article>
+  )
+}

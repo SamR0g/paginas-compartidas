@@ -70,3 +70,30 @@ export interface UserBook {
   share_progress: boolean
   created_at: string
 }
+
+export type PostKind = 'post' | 'review'
+
+export interface Post {
+  id: string
+  author_id: string
+  book_id: string | null
+  kind: PostKind
+  body: string
+  rating: number | null
+  has_spoiler: boolean
+  created_at: string
+  author: Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_path'> | null
+  book: Pick<Book, 'id' | 'title' | 'cover_url'> | null
+  like_count: number
+  comment_count: number
+  liked_by_me: boolean
+}
+
+export interface PostComment {
+  id: string
+  post_id: string
+  author_id: string
+  body: string
+  created_at: string
+  author: Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_path'> | null
+}

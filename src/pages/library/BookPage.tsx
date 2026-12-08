@@ -12,6 +12,8 @@ import { BookMeta } from '@/features/library/components/BookCard'
 import { BookCover } from '@/features/library/components/BookCover'
 import { ClubReaders } from '@/features/library/components/ClubReaders'
 import { StatusPicker } from '@/features/library/components/StatusPicker'
+import { Composer } from '@/features/community/components/Composer'
+import { Feed } from '@/features/community/components/Feed'
 import { EditBookForm } from '@/features/library/components/EditBookForm'
 import { useBook, useDeleteBook } from '@/features/library/hooks'
 
@@ -78,6 +80,13 @@ export function BookPage() {
           El club lo está leyendo
         </h2>
         <ClubReaders bookId={b.id} pageCount={b.page_count} />
+      </section>
+      <section aria-labelledby="resenas" className="space-y-4">
+        <h2 id="resenas" className="text-xl">
+          Conversación sobre este libro
+        </h2>
+        <Composer userId={profile.id} fixedBook={{ id: b.id, title: b.title }} />
+        <Feed userId={profile.id} isStaff={isAdmin || profile.role === 'moderator'} bookId={b.id} emptyText="Cuéntale al club qué te pareció." />
       </section>
       <ConfirmDialog
         open={confirmDelete}
