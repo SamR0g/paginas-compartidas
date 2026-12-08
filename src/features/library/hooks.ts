@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { BookDraft } from './google'
 import { searchBooks } from './google'
-import { addBookToCatalog, fetchBook, fetchCatalog, fetchMyEntry, fetchMyShelf, removeEntry, saveEntry, saveProgress, setShareProgress, fetchClubProgress, type EntryPatch } from './api'
-import type { UserBook } from '@/types'
+import { addBookToCatalog, fetchBook, fetchCatalog, fetchMyEntry, fetchMyShelf, removeEntry, saveEntry, saveProgress, setShareProgress, fetchClubProgress, deleteBook, updateBook, setBookPages, type BookEdit, type EntryPatch } from './api'
+import type { Book, UserBook } from '@/types'
 
 export const libraryKeys = {
   catalog: (search: string) => ['catalog', search] as const,
@@ -90,4 +90,34 @@ export function useSaveProgress(userId: string, bookId: string, pageCount: numbe
 export function useSetShareProgress(userId: string, bookId: string) {
   const update = useEntryUpdate(userId, bookId)
   return useMutation({ mutationFn: (share: boolean) => setShareProgress(userId, bookId, share), onSuccess: update })
+}
+
+export function useDeleteBook() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (book: Pick<Book, 'id' | 'cover_url'>) => deleteBook(book),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['catalog'] })
+      void qc.invalidateQueries({ queryKey: ['shelf'] })
+    },
+  })
+}
+
+function useRefreshBook(bookId: string) {
+  const qc = useQueryClient()
+  return () => {
+    void qc.invalidateQueries({ queryKey: libraryKeys.book(bookId) })
+    void qc.invalidateQueries({ queryKey: ['catalog'] })
+    void qc.invalidateQueries({ queryKey: ['shelf'] })
+  }
+}
+
+export function useUpdateBook(bookId: string) {
+  const refresh = useRefreshBook(bookId)
+  return useMutation({ mutationFn: (edit: BookEdit) => updateBook(bookId, edit), onSuccess: refresh })
+}
+
+export function useSetBookPages(bookId: string) {
+  const refresh = useRefreshBook(bookId)
+  return useMutation({ mutationFn: (pages: number) => setBookPages(bookId, pages), onSuccess: refresh })
 }

@@ -1,0 +1,55 @@
+import { useState } from 'react'
+import { Alert } from '@/components/ui/Alert'
+import { Button } from '@/components/ui/Button'
+import { TextAreaField, TextField } from '@/components/ui/Field'
+import { useUpdateBook } from '../hooks'
+import type { Book } from '@/types'
+
+/** Corrige los datos de un libro (lo puede hacer quien lo agregó o el staff; la base de datos lo exige). */
+export function EditBookForm({ book, onDone }: { book: Book; onDone: () => void }) {
+  const update = useUpdateBook(book.id)
+  const [title, setTitle] = useState(book.title)
+  const [authors, setAuthors] = useState(book.authors.join(', '))
+  const [pages, setPages] = useState(book.page_count ? String(book.page_count) : '')
+  const [description, setDescription] = useState(book.description ?? '')
+  const pagesNum = Number.parseInt(pages, 10)
+  const pagesOk = !pages || (pagesNum >= 1 && pagesNum <= 20000)
+
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        update.mutate(
+          {
+            title: title.trim(),
+            authors: authors.split(',').map((a) => a.trim()).filter(Boolean).slice(0, 10),
+            page_count: pages ? pagesNum : null,
+            description: description.trim() || null,
+          },
+          { onSuccess: onDone },
+        )
+      }}
+    >
+      <TextField label="Título" required maxLength={300} value={title} onChange={(e) => setTitle(e.target.value)} />
+      <TextField label="Autores (separados por coma)" maxLength={300} value={authors} onChange={(e) => setAuthors(e.target.value)} />
+      <TextField
+        label="Páginas"
+        inputMode="numeric"
+        value={pages}
+        onChange={(e) => setPages(e.target.value.replace(/\D/g, ''))}
+        error={pagesOk ? undefined : 'Debe estar entre 1 y 20000'}
+      />
+      <TextAreaField label="Descripción" rows={6} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} />
+      {update.isError && <Alert tone="error">No se pudo guardar. Intenta de nuevo.</Alert>}
+      <div className="flex gap-3">
+        <Button type="submit" loading={update.isPending} disabled={!title.trim() || !pagesOk}>
+          Guardar cambios
+        </Button>
+        <Button variant="ghost" onClick={onDone}>
+          Cancelar
+        </Button>
+      </div>
+    </form>
+  )
+}

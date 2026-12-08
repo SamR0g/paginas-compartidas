@@ -198,3 +198,34 @@ export async function fetchClubProgress(bookId: string): Promise<ClubReader[]> {
   if (error) throw error
   return (data ?? []) as ClubReader[]
 }
+
+/** Borra el libro del catálogo (solo administración, lo exige la base de datos) y limpia su portada propia. */
+export async function deleteBook(book: Pick<Book, 'id' | 'cover_url'>): Promise<void> {
+  const { error } = await supabase.from('books').delete().eq('id', book.id)
+  if (error) throw error
+  const marker = '/book-covers/'
+  const index = book.cover_url?.indexOf(marker) ?? -1
+  if (book.cover_url && index >= 0) {
+    // Secundario: si falla solo queda un archivo huérfano.
+    await supabase.storage.from('book-covers').remove([decodeURIComponent(book.cover_url.slice(index + marker.length))])
+  }
+}
+
+export interface BookEdit {
+  title: string
+  authors: string[]
+  description: string | null
+  page_count: number | null
+}
+
+export async function updateBook(id: string, edit: BookEdit): Promise<Book> {
+  const { data, error } = await supabase.from('books').update(edit).eq('id', id).select(BOOK_COLUMNS).single()
+  if (error) throw error
+  return data as unknown as Book
+}
+
+/** Completa el total de páginas de un libro que no lo tiene (cualquier integrante; nunca sobrescribe). */
+export async function setBookPages(bookId: string, pages: number): Promise<void> {
+  const { error } = await supabase.rpc('set_book_pages', { p_book_id: bookId, p_pages: pages })
+  if (error) throw error
+}

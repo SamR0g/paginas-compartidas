@@ -3,7 +3,7 @@ import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/Field'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
-import { useSaveProgress, useSetShareProgress } from '../hooks'
+import { useSaveProgress, useSetBookPages, useSetShareProgress } from '../hooks'
 import { clampPage, progressPercent } from '../progress'
 import { ProgressBar } from './ProgressBar'
 import type { UserBook } from '@/types'
@@ -13,6 +13,8 @@ export function ProgressSection({ userId, bookId, pageCount, entry }: { userId: 
   const online = useOnlineStatus()
   const save = useSaveProgress(userId, bookId, pageCount, entry)
   const share = useSetShareProgress(userId, bookId)
+  const setPages = useSetBookPages(bookId)
+  const [totalValue, setTotalValue] = useState('')
   const [value, setValue] = useState(String(entry.current_page ?? 0))
   useEffect(() => setValue(String(entry.current_page ?? 0)), [entry.current_page])
 
@@ -23,6 +25,29 @@ export function ProgressSection({ userId, bookId, pageCount, entry }: { userId: 
   return (
     <div className="space-y-4 border-t border-line pt-5">
       <h3 className="text-lg">Mi avance</h3>
+      {!pageCount && (
+        <form
+          className="flex items-end gap-3 rounded-xl bg-bronze-soft p-3.5"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const total = Number.parseInt(totalValue, 10)
+            if (total >= 1 && total <= 20000) setPages.mutate(total)
+          }}
+        >
+          <div className="w-44">
+            <TextField
+              label="Páginas del libro"
+              inputMode="numeric"
+              value={totalValue}
+              onChange={(e) => setTotalValue(e.target.value.replace(/\D/g, ''))}
+              hint="Para ver tu porcentaje"
+            />
+          </div>
+          <Button type="submit" size="sm" loading={setPages.isPending} disabled={!totalValue || !online}>
+            Guardar
+          </Button>
+        </form>
+      )}
       {percent !== null && (
         <div className="space-y-1.5">
           <ProgressBar percent={percent} label="Avance de lectura" />
@@ -70,7 +95,7 @@ export function ProgressSection({ userId, bookId, pageCount, entry }: { userId: 
           </span>
         </span>
       </label>
-      {(save.isError || share.isError) && <Alert tone="error">No se pudo guardar. Intenta de nuevo.</Alert>}
+      {(save.isError || share.isError || setPages.isError) && <Alert tone="error">No se pudo guardar. Intenta de nuevo.</Alert>}
     </div>
   )
 }

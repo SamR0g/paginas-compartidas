@@ -1,20 +1,29 @@
-import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
 import { useAuth } from '@/app/providers/AuthProvider'
+import { Alert } from '@/components/ui/Alert'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Spinner } from '@/components/ui/Spinner'
 import { BookMeta } from '@/features/library/components/BookCard'
 import { BookCover } from '@/features/library/components/BookCover'
 import { ClubReaders } from '@/features/library/components/ClubReaders'
 import { StatusPicker } from '@/features/library/components/StatusPicker'
-import { useBook } from '@/features/library/hooks'
+import { EditBookForm } from '@/features/library/components/EditBookForm'
+import { useBook, useDeleteBook } from '@/features/library/hooks'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export function BookPage() {
   const { id } = useParams()
   const { profile } = useAuth()
+  const navigate = useNavigate()
+  const [editing, setEditing] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const remove = useDeleteBook()
   const valid = Boolean(id && UUID.test(id))
   const book = useBook(valid ? id : undefined)
   if (!profile) return null
@@ -25,19 +34,42 @@ export function BookPage() {
   if (!book.data) return <EmptyState title="Libro no encontrado" description="Puede que ya no esté en el catálogo." />
 
   const b = book.data
+  const isAdmin = profile.role === 'admin'
+  const canEdit = isAdmin || profile.role === 'moderator' || b.added_by === profile.id
   return (
     <div className="space-y-8">
       <Link to="/libros" className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-soft hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden /> Biblioteca
       </Link>
-      <div className="flex flex-col gap-6 sm:flex-row">
-        <BookCover title={b.title} url={b.cover_url} className="w-40 shrink-0 self-start sm:w-48" />
-        <div className="min-w-0 space-y-3">
-          <h1 className="text-3xl sm:text-4xl">{b.title}</h1>
-          <BookMeta book={b} />
-          {b.description && <p className="whitespace-pre-line text-[0.95rem] leading-relaxed">{b.description}</p>}
+      {editing ? (
+        <Card>
+          <EditBookForm book={b} onDone={() => setEditing(false)} />
+        </Card>
+      ) : (
+        <div className="flex flex-col gap-6 sm:flex-row">
+          <BookCover title={b.title} url={b.cover_url} className="w-40 shrink-0 self-start sm:w-48" />
+          <div className="min-w-0 space-y-3">
+            <h1 className="text-3xl sm:text-4xl">{b.title}</h1>
+            <BookMeta book={b} />
+            {b.description && <p className="whitespace-pre-line text-[0.95rem] leading-relaxed">{b.description}</p>}
+            {(canEdit || isAdmin) && (
+              <div className="flex flex-wrap gap-2 pt-2">
+                {canEdit && (
+                  <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
+                    <Pencil className="size-4" aria-hidden /> Editar datos
+                  </Button>
+                )}
+                {isAdmin && (
+                  <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)}>
+                    <Trash2 className="size-4" aria-hidden /> Eliminar del catálogo
+                  </Button>
+                )}
+              </div>
+            )}
+            {remove.isError && <Alert tone="error">No se pudo eliminar el libro.</Alert>}
+          </div>
         </div>
-      </div>
+      )}
       <Card>
         <StatusPicker userId={profile.id} bookId={b.id} pageCount={b.page_count} />
       </Card>
@@ -47,6 +79,16 @@ export function BookPage() {
         </h2>
         <ClubReaders bookId={b.id} pageCount={b.page_count} />
       </section>
+      <ConfirmDialog
+        open={confirmDelete}
+        title="¿Eliminar este libro del catálogo?"
+        description="Desaparece para todo el club y de las bibliotecas de quienes lo tienen, con su avance. No se puede deshacer."
+        confirmLabel="Eliminar"
+        tone="danger"
+        loading={remove.isPending}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={() => remove.mutate(b, { onSuccess: () => navigate('/libros', { replace: true }), onSettled: () => setConfirmDelete(false) })}
+      />
     </div>
   )
 }

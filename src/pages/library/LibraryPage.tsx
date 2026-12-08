@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Search } from 'lucide-react'
+import { Plus, Search, Trash2 } from 'lucide-react'
 import { useAuth } from '@/app/providers/AuthProvider'
+import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Card } from '@/components/ui/Card'
 import { TextField } from '@/components/ui/Field'
 import { EmptyState, ErrorState } from '@/components/ui/States'
@@ -10,8 +12,8 @@ import { Spinner } from '@/components/ui/Spinner'
 import { ProgressBar } from '@/features/library/components/ProgressBar'
 import { progressPercent } from '@/features/library/progress'
 import { BookRow } from '@/features/library/components/BookCard'
-import { useCatalog, useMyShelf } from '@/features/library/hooks'
-import { STATUS_LABELS, type ReadingStatus } from '@/types'
+import { useCatalog, useDeleteBook, useMyShelf } from '@/features/library/hooks'
+import { STATUS_LABELS, type Book, type ReadingStatus } from '@/types'
 import { cn } from '@/utils/cn'
 
 type Tab = 'mine' | 'catalog'
@@ -59,6 +61,9 @@ function MyShelf({ userId }: { userId: string }) {
                       {row.status === 'reading' && progressPercent(row.current_page, row.book.page_count) !== null && (
                         <ProgressBar percent={progressPercent(row.current_page, row.book.page_count) ?? 0} label="Avance" />
                       )}
+                      {row.status === 'reading' && progressPercent(row.current_page, row.book.page_count) === null && (row.current_page ?? 0) > 0 && (
+                        <p className="text-xs text-ink-soft">Página {row.current_page}</p>
+                      )}
                     </div>
                   }
                 />
@@ -71,8 +76,10 @@ function MyShelf({ userId }: { userId: string }) {
   )
 }
 
-function Catalog() {
+function Catalog({ isAdmin }: { isAdmin: boolean }) {
   const [search, setSearch] = useState('')
+  const [toDelete, setToDelete] = useState<Book | null>(null)
+  const remove = useDeleteBook()
   const catalog = useCatalog(search)
   return (
     <div className="space-y-5">
@@ -97,14 +104,35 @@ function Catalog() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {catalog.data?.map((book) => (
-            <li key={book.id}>
-              <Link to={`/libros/${book.id}`} className="block rounded-card border border-line bg-surface p-4 shadow-soft transition hover:shadow-lift">
+            <li key={book.id} className="relative">
+              <Link to={`/libros/${book.id}`} className={cn('block rounded-card border border-line bg-surface p-4 shadow-soft transition hover:shadow-lift', isAdmin && 'pr-14')}>
                 <BookRow book={book} />
               </Link>
+              {isAdmin && (
+                <button
+                  type="button"
+                  aria-label={`Eliminar ${book.title}`}
+                  onClick={() => setToDelete(book)}
+                  className="absolute right-3 top-3 grid size-10 place-items-center rounded-full text-danger transition hover:bg-danger-soft"
+                >
+                  <Trash2 className="size-4" aria-hidden />
+                </button>
+              )}
             </li>
           ))}
         </ul>
       )}
+      {remove.isError && <Alert tone="error">No se pudo eliminar el libro.</Alert>}
+      <ConfirmDialog
+        open={toDelete !== null}
+        title="¿Eliminar este libro del catálogo?"
+        description={`«${toDelete?.title ?? ''}» desaparece para todo el club y de las bibliotecas de quienes lo tienen, con su avance. No se puede deshacer.`}
+        confirmLabel="Eliminar"
+        tone="danger"
+        loading={remove.isPending}
+        onCancel={() => setToDelete(null)}
+        onConfirm={() => toDelete && remove.mutate(toDelete, { onSettled: () => setToDelete(null) })}
+      />
     </div>
   )
 }
@@ -145,7 +173,7 @@ export function LibraryPage() {
           </button>
         ))}
       </div>
-      <Card className="border-0 bg-transparent p-0 shadow-none">{tab === 'mine' ? <MyShelf userId={profile.id} /> : <Catalog />}</Card>
+      <Card className="border-0 bg-transparent p-0 shadow-none">{tab === 'mine' ? <MyShelf userId={profile.id} /> : <Catalog isAdmin={profile.role === 'admin'} />}</Card>
     </div>
   )
 }
