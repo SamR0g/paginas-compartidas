@@ -1,0 +1,61 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  castVote, createAnnouncement, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
+  fetchAnnouncements, fetchAttendees, fetchMeetings, fetchMyVotes, fetchPolls, fetchReadingNow, fetchResults,
+  setAttendance, setMeetingCancelled, type NewMeeting, type NewPoll,
+} from './api'
+import type { AttendanceStatus } from '@/types'
+
+export const useAnnouncements = (limit = 20) => useQuery({ queryKey: ['announcements', limit], queryFn: () => fetchAnnouncements(limit), staleTime: 30_000 })
+export const useMeetings = () => useQuery({ queryKey: ['meetings'], queryFn: fetchMeetings, staleTime: 30_000 })
+export const useAttendees = (ids: string[]) =>
+  useQuery({ queryKey: ['attendees', [...ids].sort().join(',')], queryFn: () => fetchAttendees(ids), enabled: ids.length > 0 })
+export const usePolls = () => useQuery({ queryKey: ['polls'], queryFn: fetchPolls, staleTime: 30_000 })
+export const usePollResults = (id: string) => useQuery({ queryKey: ['poll-results', id], queryFn: () => fetchResults(id), staleTime: 15_000 })
+export const useMyVotes = (userId: string) => useQuery({ queryKey: ['my-votes', userId], queryFn: () => fetchMyVotes(userId) })
+export const useReadingNow = () => useQuery({ queryKey: ['reading-now'], queryFn: fetchReadingNow, staleTime: 60_000 })
+
+function useInvalidate(...keys: string[]) {
+  const qc = useQueryClient()
+  return () => Promise.all(keys.map((k) => qc.invalidateQueries({ queryKey: [k] })))
+}
+
+export function useCreateAnnouncement(userId: string) {
+  const done = useInvalidate('announcements')
+  return useMutation({ mutationFn: (a: { title: string; body: string | null; pinned: boolean }) => createAnnouncement(userId, a), onSuccess: done })
+}
+export function useDeleteAnnouncement() {
+  const done = useInvalidate('announcements')
+  return useMutation({ mutationFn: (id: string) => deleteAnnouncement(id), onSuccess: done })
+}
+export function useCreateMeeting(userId: string) {
+  const done = useInvalidate('meetings')
+  return useMutation({ mutationFn: (m: NewMeeting) => createMeeting(userId, m), onSuccess: done })
+}
+export function useCancelMeeting() {
+  const done = useInvalidate('meetings')
+  return useMutation({ mutationFn: (a: { id: string; cancelled: boolean }) => setMeetingCancelled(a.id, a.cancelled), onSuccess: done })
+}
+export function useDeleteMeeting() {
+  const done = useInvalidate('meetings', 'attendees')
+  return useMutation({ mutationFn: (id: string) => deleteMeeting(id), onSuccess: done })
+}
+export function useAttendance(userId: string, meetingId: string) {
+  const done = useInvalidate('attendees')
+  return useMutation({ mutationFn: (status: AttendanceStatus | null) => setAttendance(meetingId, userId, status), onSuccess: done })
+}
+export function useCreatePoll(userId: string) {
+  const done = useInvalidate('polls')
+  return useMutation({ mutationFn: (p: NewPoll) => createPoll(userId, p), onSuccess: done })
+}
+export function useDeletePoll() {
+  const done = useInvalidate('polls')
+  return useMutation({ mutationFn: (id: string) => deletePoll(id), onSuccess: done })
+}
+export function useVote(userId: string, pollId: string) {
+  const done = useInvalidate('poll-results', 'my-votes')
+  return useMutation({
+    mutationFn: (a: { optionId: string; hadVote: boolean }) => castVote(pollId, a.optionId, userId, a.hadVote),
+    onSuccess: done,
+  })
+}

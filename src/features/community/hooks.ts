@@ -1,16 +1,16 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { PAGE_SIZE, addComment, createPost, deleteComment, deletePost, fetchComments, fetchFeed, setLike, type NewPost } from './api'
-import type { Post } from '@/types'
+import type { Post, PostCategory } from '@/types'
 
 export const communityKeys = {
-  feed: (bookId?: string) => ['feed', bookId ?? 'all'] as const,
+  feed: (bookId?: string, category?: PostCategory) => ['feed', bookId ?? 'all', category ?? 'all'] as const,
   comments: (postId: string) => ['comments', postId] as const,
 }
 
-export function useFeed(userId: string, bookId?: string) {
+export function useFeed(userId: string, bookId?: string, category?: PostCategory) {
   return useInfiniteQuery({
-    queryKey: communityKeys.feed(bookId),
-    queryFn: ({ pageParam }) => fetchFeed({ userId, bookId, before: pageParam }),
+    queryKey: communityKeys.feed(bookId, category),
+    queryFn: ({ pageParam }) => fetchFeed({ userId, bookId, category, before: pageParam }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => (last.length === PAGE_SIZE ? last[last.length - 1]?.created_at : undefined),
     staleTime: 20_000,

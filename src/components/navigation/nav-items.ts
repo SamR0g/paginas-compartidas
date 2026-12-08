@@ -1,4 +1,4 @@
-import { BookOpen, Home, MessagesSquare, Trophy, Shield, User, type LucideIcon } from 'lucide-react'
+import { BookOpen, CalendarDays, Home, MessagesSquare, Shield, User, type LucideIcon } from 'lucide-react'
 import type { UserRole } from '@/types'
 
 export interface NavItem {
@@ -6,6 +6,8 @@ export interface NavItem {
   label: string
   icon: LucideIcon
   end?: boolean
+  /** Otras rutas que también marcan este elemento como activo. */
+  also?: string[]
   /** Si se define, solo se muestra a esos roles. */
   roles?: UserRole[]
 }
@@ -18,11 +20,16 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Inicio', icon: Home, end: true },
   { to: '/libros', label: 'Biblioteca', icon: BookOpen },
   { to: '/comunidad', label: 'Comunidad', icon: MessagesSquare },
-  { to: '/retos', label: 'Retos', icon: Trophy },
+  { to: '/reuniones', label: 'Club', icon: CalendarDays, also: ['/votaciones', '/retos', '/pasaporte'] },
   { to: '/perfil', label: 'Perfil', icon: User },
   { to: '/admin', label: 'Administración', icon: Shield, roles: ['admin'] },
 ]
 
 export function navItemsFor(role: UserRole): NavItem[] {
   return NAV_ITEMS.filter((item) => !item.roles || item.roles.includes(role))
+}
+
+export function isItemActive(item: NavItem, pathname: string): boolean {
+  const paths = [item.to, ...(item.also ?? [])]
+  return paths.some((p) => (item.end ? pathname === p : pathname === p || pathname.startsWith(`${p}/`)))
 }

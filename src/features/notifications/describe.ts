@@ -18,6 +18,12 @@ export function describeNotification(n: AppNotification): { text: string; to: st
       const badge = n.badge_key ? BADGE_BY_KEY[n.badge_key as BadgeKey] : undefined
       return { text: badge ? `Ganaste la insignia «${badge.label}»` : 'Ganaste una insignia', to: '/pasaporte' }
     }
+    case 'announcement':
+      return { text: n.announcement ? `Anuncio: «${n.announcement.title}»` : 'Hay un nuevo anuncio', to: '/' }
+    case 'meeting':
+      return { text: n.meeting ? `Nueva reunión: «${n.meeting.title}»` : 'Hay una nueva reunión', to: '/reuniones' }
+    case 'poll':
+      return { text: n.poll ? `Nueva votación: «${n.poll.title}»` : 'Hay una nueva votación', to: '/votaciones' }
     case 'challenge':
       return { text: n.challenge ? `Nuevo reto: «${n.challenge.title}»` : 'Hay un nuevo reto', to: '/retos' }
   }

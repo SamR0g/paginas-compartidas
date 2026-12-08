@@ -7,6 +7,7 @@ import { cn } from '@/utils/cn'
 const TABS = [
   { to: '/admin', label: 'Integrantes', end: true },
   { to: '/admin/invitaciones', label: 'Invitaciones', end: false },
+  { to: '/admin/anuncios', label: 'Anuncios', end: false },
 ]
 
 /** Panel de administración: cabecera carbón, visualmente separada de la experiencia del club. */

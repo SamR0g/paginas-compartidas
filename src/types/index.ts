@@ -72,6 +72,16 @@ export interface UserBook {
 }
 
 export type PostKind = 'post' | 'review'
+export type PostCategory = 'general' | 'characters' | 'themes' | 'reflections' | 'questions' | 'quotes'
+
+export const CATEGORY_LABELS: Record<PostCategory, string> = {
+  general: 'Conversación general',
+  characters: 'Personajes',
+  themes: 'Temas principales',
+  reflections: 'Reflexiones',
+  questions: 'Preguntas para reuniones',
+  quotes: 'Frases favoritas',
+}
 
 export interface Post {
   id: string
@@ -81,6 +91,8 @@ export interface Post {
   body: string
   rating: number | null
   has_spoiler: boolean
+  category: PostCategory
+  spoiler_page: number | null
   created_at: string
   author: Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_path'> | null
   book: Pick<Book, 'id' | 'title' | 'cover_url'> | null
@@ -98,7 +110,7 @@ export interface PostComment {
   author: Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_path'> | null
 }
 
-export type NotificationType = 'post' | 'comment' | 'like' | 'progress_shared' | 'badge' | 'challenge'
+export type NotificationType = 'post' | 'comment' | 'like' | 'progress_shared' | 'badge' | 'challenge' | 'announcement' | 'meeting' | 'poll'
 
 export interface AppNotification {
   id: string
@@ -112,6 +124,9 @@ export interface AppNotification {
   actor: { full_name: string; username: string | null } | null
   book: { title: string } | null
   challenge: { title: string } | null
+  meeting: { title: string } | null
+  poll: { title: string } | null
+  announcement: { title: string } | null
 }
 
 export type BadgeKey = 'first_book' | 'five_books' | 'ten_books' | 'first_review' | 'talkative' | 'streak_7'
@@ -125,4 +140,45 @@ export interface Challenge {
   ends_on: string
   created_by: string | null
   created_at: string
+}
+
+export interface Announcement {
+  id: string
+  title: string
+  body: string | null
+  pinned: boolean
+  created_at: string
+}
+
+export interface Meeting {
+  id: string
+  title: string
+  description: string | null
+  starts_at: string
+  location: string | null
+  book_id: string | null
+  cancelled_at: string | null
+  created_at: string
+  book: { id: string; title: string } | null
+}
+
+export type AttendanceStatus = 'going' | 'not_going'
+
+export interface PollOption {
+  id: string
+  poll_id: string
+  label: string
+  book_id: string | null
+  position: number
+  book: { id: string; title: string; cover_url: string | null } | null
+}
+
+export interface Poll {
+  id: string
+  title: string
+  description: string | null
+  starts_at: string
+  closes_at: string
+  created_at: string
+  options: PollOption[]
 }

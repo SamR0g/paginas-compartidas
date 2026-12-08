@@ -5,7 +5,7 @@ import { useAuth } from '@/app/providers/AuthProvider'
 import { Avatar } from '@/components/ui/Avatar'
 import { Brand } from '@/components/ui/Brand'
 import { ThemeToggle } from '@/components/navigation/ThemeToggle'
-import { navItemsFor } from '@/components/navigation/nav-items'
+import { isItemActive, navItemsFor } from '@/components/navigation/nav-items'
 import { OfflineBanner } from '@/components/feedback/OfflineBanner'
 import { NotificationBell } from '@/features/notifications/components/NotificationBell'
 import { useAvatarUrl } from '@/features/profile/hooks'
@@ -26,22 +26,26 @@ export function AppLayout() {
       <aside className="hidden border-r border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:p-6">
         <Brand />
         <nav aria-label="Principal" className="mt-10 flex flex-1 flex-col gap-1">
-          {items.map(({ to, label, icon: Icon, end }) => (
+          {items.map((item) => {
+            const { to, label, icon: Icon, end } = item
+            const active = isItemActive(item, location.pathname)
+            return (
             <NavLink
               key={to}
               to={to}
               end={end}
-              className={({ isActive }) =>
+              className={() =>
                 cn(
                   'flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-[0.95rem] font-medium transition',
-                  isActive ? 'bg-forest-soft text-forest' : 'text-ink-soft hover:bg-sunken hover:text-ink',
+                  active ? 'bg-forest-soft text-forest' : 'text-ink-soft hover:bg-sunken hover:text-ink',
                 )
               }
             >
               <Icon className="size-5" aria-hidden />
               {label}
             </NavLink>
-          ))}
+            )
+          })}
         </nav>
         <div className="space-y-3 border-t border-line pt-4">
           <div className="flex items-center gap-3">
@@ -87,15 +91,18 @@ export function AppLayout() {
         className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur lg:hidden"
       >
         <ul className="mx-auto flex max-w-md items-stretch justify-around">
-          {items.map(({ to, label, icon: Icon, end }) => (
+          {items.map((item) => {
+            const { to, label, icon: Icon, end } = item
+            const active = isItemActive(item, location.pathname)
+            return (
             <li key={to} className="flex-1">
               <NavLink
                 to={to}
                 end={end}
-                className={({ isActive }) =>
+                className={() =>
                   cn(
                     'flex min-h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-medium transition',
-                    isActive ? 'text-forest' : 'text-ink-soft',
+                    active ? 'text-forest' : 'text-ink-soft',
                   )
                 }
               >
@@ -103,7 +110,8 @@ export function AppLayout() {
                 {label}
               </NavLink>
             </li>
-          ))}
+            )
+          })}
         </ul>
       </nav>
     </div>

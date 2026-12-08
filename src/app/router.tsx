@@ -34,6 +34,8 @@ const routes: RouteObject[] = [
             element: <AppLayout />,
             children: [
               { index: true, lazy: page(() => import('@/pages/dashboard/HomePage'), 'HomePage') },
+              { path: 'reuniones', lazy: page(() => import('@/pages/club/MeetingsPage'), 'MeetingsPage') },
+              { path: 'votaciones', lazy: page(() => import('@/pages/club/PollsPage'), 'PollsPage') },
               { path: 'retos', lazy: page(() => import('@/pages/challenges/ChallengesPage'), 'ChallengesPage') },
               { path: 'pasaporte', lazy: page(() => import('@/pages/challenges/PassportPage'), 'PassportPage') },
               { path: 'notificaciones', lazy: page(() => import('@/pages/notifications/NotificationsPage'), 'NotificationsPage') },
@@ -53,6 +55,7 @@ const routes: RouteObject[] = [
                 element: <AdminLayout />,
                 children: [
                   { index: true, lazy: page(() => import('@/pages/admin/MembersPage'), 'MembersPage') },
+                  { path: 'anuncios', lazy: page(() => import('@/pages/admin/AnnouncementsPage'), 'AnnouncementsPage') },
                   { path: 'invitaciones', lazy: page(() => import('@/pages/admin/InvitationsPage'), 'InvitationsPage') },
                 ],
               },

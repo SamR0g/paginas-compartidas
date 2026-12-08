@@ -16,6 +16,8 @@ import { Composer } from '@/features/community/components/Composer'
 import { Feed } from '@/features/community/components/Feed'
 import { EditBookForm } from '@/features/library/components/EditBookForm'
 import { useBook, useDeleteBook } from '@/features/library/hooks'
+import { CATEGORY_LABELS, type PostCategory } from '@/types'
+import { cn } from '@/utils/cn'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -24,6 +26,7 @@ export function BookPage() {
   const { profile } = useAuth()
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
+  const [category, setCategory] = useState<PostCategory | undefined>(undefined)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const remove = useDeleteBook()
   const valid = Boolean(id && UUID.test(id))
@@ -83,10 +86,23 @@ export function BookPage() {
       </section>
       <section aria-labelledby="resenas" className="space-y-4">
         <h2 id="resenas" className="text-xl">
-          Conversación sobre este libro
+          Sala de lectura
         </h2>
         <Composer userId={profile.id} fixedBook={{ id: b.id, title: b.title }} />
-        <Feed userId={profile.id} isStaff={isAdmin || profile.role === 'moderator'} bookId={b.id} emptyText="Cuéntale al club qué te pareció." />
+        <div role="group" aria-label="Filtrar por tema" className="flex flex-wrap gap-2">
+          {([undefined, ...(Object.keys(CATEGORY_LABELS) as PostCategory[])] as (PostCategory | undefined)[]).map((c) => (
+            <button
+              key={c ?? 'all'}
+              type="button"
+              aria-pressed={category === c}
+              onClick={() => setCategory(c)}
+              className={cn('min-h-9 rounded-full border px-3.5 text-sm transition', category === c ? 'border-forest bg-forest text-forest-ink' : 'border-line bg-surface hover:bg-sunken')}
+            >
+              {c ? CATEGORY_LABELS[c] : 'Todo'}
+            </button>
+          ))}
+        </div>
+        <Feed userId={profile.id} isStaff={isAdmin || profile.role === 'moderator'} bookId={b.id} category={category} emptyText="Cuéntale al club qué te pareció." />
       </section>
       <ConfirmDialog
         open={confirmDelete}

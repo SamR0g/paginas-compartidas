@@ -7,13 +7,17 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useAvatarUrl } from '@/features/profile/hooks'
 import { useDeletePost, useToggleLike } from '../hooks'
 import { Comments } from './Comments'
+import { spoilerState, type MyBookProgress } from '../spoilers'
+import { CATEGORY_LABELS } from '@/types'
 import { cn } from '@/utils/cn'
 import { timeAgo } from '@/utils/format'
 import type { Post } from '@/types'
 
-export function PostCard({ post, userId, isStaff }: { post: Post; userId: string; isStaff: boolean }) {
+export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: string; isStaff: boolean; mine?: MyBookProgress }) {
   const [showComments, setShowComments] = useState(false)
-  const [revealed, setRevealed] = useState(!post.has_spoiler)
+  const spoiler = spoilerState(post, userId, mine)
+  const [revealed, setRevealed] = useState(false)
+  const showText = !spoiler.hidden || revealed
   const [confirm, setConfirm] = useState(false)
   const like = useToggleLike(userId)
   const remove = useDeletePost()
@@ -43,6 +47,8 @@ export function PostCard({ post, userId, isStaff }: { post: Post; userId: string
         )}
       </header>
 
+      {post.category !== 'general' && <Badge tone="neutral">{CATEGORY_LABELS[post.category]}</Badge>}
+
       {post.book && (
         <Link to={`/libros/${post.book.id}`} className="inline-flex max-w-full items-center gap-2 rounded-full bg-sunken px-3.5 py-1.5 text-sm hover:bg-line">
           <span className="truncate">{post.book.title}</span>
@@ -57,7 +63,7 @@ export function PostCard({ post, userId, isStaff }: { post: Post; userId: string
         </div>
       )}
 
-      {revealed ? (
+      {showText ? (
         <p className="whitespace-pre-line break-words text-[0.98rem] leading-relaxed">{post.body}</p>
       ) : (
         <button
@@ -65,7 +71,7 @@ export function PostCard({ post, userId, isStaff }: { post: Post; userId: string
           onClick={() => setRevealed(true)}
           className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-bronze/50 bg-bronze-soft px-4 text-sm font-medium"
         >
-          <EyeOff className="size-4" aria-hidden /> Contiene spoilers · toca para ver
+          <EyeOff className="size-4 shrink-0" aria-hidden /> <span>{spoiler.hidden ? spoiler.reason : ''} · toca para ver</span>
         </button>
       )}
 

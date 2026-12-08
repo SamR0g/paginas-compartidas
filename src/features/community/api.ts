@@ -1,10 +1,10 @@
 import { supabase } from '@/integrations/supabase/client'
-import type { Post, PostComment, PostKind } from '@/types'
+import type { Post, PostCategory, PostComment, PostKind } from '@/types'
 
 export const PAGE_SIZE = 15
 
 const POST_SELECT =
-  'id, author_id, book_id, kind, body, rating, has_spoiler, created_at, ' +
+  'id, author_id, book_id, kind, body, rating, has_spoiler, category, spoiler_page, created_at, ' +
   'author:profiles!author_id(id, full_name, username, avatar_path), book:books!book_id(id, title, cover_url), ' +
   'likes:post_likes(count), comments:post_comments(count)'
 
@@ -13,9 +13,10 @@ interface RawPost extends Omit<Post, 'like_count' | 'comment_count' | 'liked_by_
   comments: { count: number }[]
 }
 
-export async function fetchFeed(opts: { userId: string; bookId?: string; before?: string }): Promise<Post[]> {
+export async function fetchFeed(opts: { userId: string; bookId?: string; category?: PostCategory; before?: string }): Promise<Post[]> {
   let query = supabase.from('posts').select(POST_SELECT).order('created_at', { ascending: false }).limit(PAGE_SIZE)
   if (opts.bookId) query = query.eq('book_id', opts.bookId)
+  if (opts.category) query = query.eq('category', opts.category)
   if (opts.before) query = query.lt('created_at', opts.before)
   const { data, error } = await query
   if (error) throw error
@@ -44,6 +45,8 @@ export interface NewPost {
   book_id: string | null
   rating: number | null
   has_spoiler: boolean
+  category: PostCategory
+  spoiler_page: number | null
 }
 
 export async function createPost(authorId: string, post: NewPost): Promise<void> {

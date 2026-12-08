@@ -6,7 +6,7 @@ import type { AppNotification } from '@/types'
 
 const base: AppNotification = {
   id: '1', type: 'post', post_id: null, book_id: null, challenge_id: null, badge_key: null,
-  created_at: '2026-12-08T00:00:00Z', read_at: null, actor: { full_name: 'Ana Pérez', username: 'ana' }, book: null, challenge: null,
+  created_at: '2026-12-08T00:00:00Z', read_at: null, actor: { full_name: 'Ana Pérez', username: 'ana' }, book: null, challenge: null, meeting: null, poll: null, announcement: null,
 }
 
 describe('describeNotification', () => {
@@ -26,6 +26,13 @@ describe('describeNotification', () => {
     expect(describeNotification({ ...base, type: 'challenge', actor: null, challenge: { title: 'Verano' } })).toEqual({
       text: 'Nuevo reto: «Verano»', to: '/retos',
     })
+  })
+  it('describe anuncios, reuniones y votaciones', () => {
+    expect(describeNotification({ ...base, type: 'meeting', actor: null, meeting: { title: 'Club de diciembre' } })).toEqual({
+      text: 'Nueva reunión: «Club de diciembre»', to: '/reuniones',
+    })
+    expect(describeNotification({ ...base, type: 'poll', actor: null, poll: { title: 'Próxima lectura' } }).to).toBe('/votaciones')
+    expect(describeNotification({ ...base, type: 'announcement', actor: null, announcement: { title: 'Hola' } }).text).toBe('Anuncio: «Hola»')
   })
   it('tolera autor borrado e insignia desconocida', () => {
     expect(describeNotification({ ...base, type: 'comment', actor: null }).text).toBe('Alguien comentó tu publicación')

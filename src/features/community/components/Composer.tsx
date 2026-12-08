@@ -7,7 +7,7 @@ import { useCatalog } from '@/features/library/hooks'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { useCreatePost } from '../hooks'
 import { cn } from '@/utils/cn'
-import type { Book } from '@/types'
+import { CATEGORY_LABELS, type Book, type PostCategory } from '@/types'
 
 type Picked = Pick<Book, 'id' | 'title'>
 
@@ -55,6 +55,8 @@ export function Composer({ userId, fixedBook }: { userId: string; fixedBook?: Pi
   const [review, setReview] = useState(false)
   const [rating, setRating] = useState<number | null>(null)
   const [spoiler, setSpoiler] = useState(false)
+  const [category, setCategory] = useState<PostCategory>('general')
+  const [upTo, setUpTo] = useState('')
 
   const effectiveBook = fixedBook ?? book
   const isReview = review && Boolean(effectiveBook)
@@ -72,6 +74,8 @@ export function Composer({ userId, fixedBook }: { userId: string; fixedBook?: Pi
             book_id: effectiveBook?.id ?? null,
             rating: isReview ? rating : null,
             has_spoiler: spoiler,
+            category: effectiveBook ? category : 'general',
+            spoiler_page: effectiveBook && upTo ? Number.parseInt(upTo, 10) : null,
           },
           {
             onSuccess: () => {
@@ -79,6 +83,8 @@ export function Composer({ userId, fixedBook }: { userId: string; fixedBook?: Pi
               setRating(null)
               setSpoiler(false)
               setReview(false)
+              setCategory('general')
+              setUpTo('')
               if (!fixedBook) setBook(null)
             },
           },
@@ -87,6 +93,30 @@ export function Composer({ userId, fixedBook }: { userId: string; fixedBook?: Pi
     >
       <TextAreaField label={isReview ? 'Tu reseña' : '¿Qué estás leyendo o pensando?'} rows={3} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
       {!fixedBook && <BookPicker value={book} onChange={(b) => { setBook(b); if (!b) setReview(false) }} />}
+
+      {effectiveBook && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block space-y-1.5 text-sm font-medium">
+            Tema
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value as PostCategory)}
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-surface px-3 font-normal focus:border-bronze focus:outline-none focus:ring-2 focus:ring-bronze/30"
+            >
+              {(Object.keys(CATEGORY_LABELS) as PostCategory[]).map((c) => (
+                <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>
+              ))}
+            </select>
+          </label>
+          <TextField
+            label="Habla hasta la página (opcional)"
+            inputMode="numeric"
+            value={upTo}
+            onChange={(e) => setUpTo(e.target.value.replace(/\D/g, '').slice(0, 5))}
+            hint="Quien vaya antes verá un aviso de spoiler"
+          />
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         {effectiveBook && (

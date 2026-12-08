@@ -3,7 +3,7 @@ import type { AppNotification } from '@/types'
 
 const SELECT =
   'id, type, post_id, book_id, challenge_id, badge_key, created_at, read_at, ' +
-  'actor:profiles!actor_id(full_name, username), book:books!book_id(title), challenge:challenges!challenge_id(title)'
+  'actor:profiles!actor_id(full_name, username), book:books!book_id(title), challenge:challenges!challenge_id(title), meeting:meetings!meeting_id(title), poll:polls!poll_id(title), announcement:announcements!announcement_id(title)'
 
 export async function fetchNotifications(): Promise<AppNotification[]> {
   const { data, error } = await supabase.from('notifications').select(SELECT).order('created_at', { ascending: false }).limit(60)

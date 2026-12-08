@@ -1,0 +1,153 @@
+import { supabase } from '@/integrations/supabase/client'
+import type { Announcement, AttendanceStatus, Meeting, Poll } from '@/types'
+
+// ---------------------------------------------------------------- anuncios
+const ANNOUNCEMENT_COLUMNS = 'id, title, body, pinned, created_at'
+
+export async function fetchAnnouncements(limit = 20): Promise<Announcement[]> {
+  const { data, error } = await supabase
+    .from('announcements')
+    .select(ANNOUNCEMENT_COLUMNS)
+    .order('pinned', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return data as Announcement[]
+}
+
+export async function createAnnouncement(userId: string, a: { title: string; body: string | null; pinned: boolean }): Promise<void> {
+  const { error } = await supabase.from('announcements').insert({ ...a, created_by: userId })
+  if (error) throw error
+}
+
+export async function deleteAnnouncement(id: string): Promise<void> {
+  const { error } = await supabase.from('announcements').delete().eq('id', id)
+  if (error) throw error
+}
+
+// ---------------------------------------------------------------- reuniones
+const MEETING_SELECT = 'id, title, description, starts_at, location, book_id, cancelled_at, created_at, book:books!book_id(id, title)'
+
+export async function fetchMeetings(): Promise<Meeting[]> {
+  const { data, error } = await supabase.from('meetings').select(MEETING_SELECT).order('starts_at', { ascending: false }).limit(60)
+  if (error) throw error
+  return data as unknown as Meeting[]
+}
+
+export interface Attendee {
+  meeting_id: string
+  user_id: string
+  status: AttendanceStatus
+  profile: { full_name: string; username: string | null } | null
+}
+
+export async function fetchAttendees(meetingIds: string[]): Promise<Attendee[]> {
+  if (meetingIds.length === 0) return []
+  const { data, error } = await supabase
+    .from('meeting_attendees')
+    .select('meeting_id, user_id, status, profile:profiles!user_id(full_name, username)')
+    .in('meeting_id', meetingIds)
+  if (error) throw error
+  return data as unknown as Attendee[]
+}
+
+export interface NewMeeting {
+  title: string
+  description: string | null
+  starts_at: string
+  location: string | null
+  book_id: string | null
+}
+
+export async function createMeeting(userId: string, m: NewMeeting): Promise<void> {
+  const { error } = await supabase.from('meetings').insert({ ...m, created_by: userId })
+  if (error) throw error
+}
+
+export async function setMeetingCancelled(id: string, cancelled: boolean): Promise<void> {
+  const { error } = await supabase.from('meetings').update({ cancelled_at: cancelled ? new Date().toISOString() : null }).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteMeeting(id: string): Promise<void> {
+  const { error } = await supabase.from('meetings').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function setAttendance(meetingId: string, userId: string, status: AttendanceStatus | null): Promise<void> {
+  if (status === null) {
+    const { error } = await supabase.from('meeting_attendees').delete().eq('meeting_id', meetingId).eq('user_id', userId)
+    if (error) throw error
+    return
+  }
+  const { error } = await supabase
+    .from('meeting_attendees')
+    .upsert({ meeting_id: meetingId, user_id: userId, status, updated_at: new Date().toISOString() }, { onConflict: 'meeting_id,user_id' })
+  if (error) throw error
+}
+
+// ---------------------------------------------------------------- votaciones
+const POLL_SELECT =
+  'id, title, description, starts_at, closes_at, created_at, options:poll_options(id, poll_id, label, book_id, position, book:books!book_id(id, title, cover_url))'
+
+export async function fetchPolls(): Promise<Poll[]> {
+  const { data, error } = await supabase.from('polls').select(POLL_SELECT).order('closes_at', { ascending: false }).limit(40)
+  if (error) throw error
+  return (data as unknown as Poll[]).map((p) => ({ ...p, options: [...p.options].sort((a, b) => a.position - b.position) }))
+}
+
+export interface NewPoll {
+  title: string
+  description: string | null
+  closes_at: string
+  options: { label: string; book_id: string | null }[]
+}
+
+export async function createPoll(userId: string, poll: NewPoll): Promise<void> {
+  const { data, error } = await supabase
+    .from('polls')
+    .insert({ title: poll.title, description: poll.description, closes_at: poll.closes_at, created_by: userId })
+    .select('id')
+    .single()
+  if (error) throw error
+  const { error: optionsError } = await supabase
+    .from('poll_options')
+    .insert(poll.options.map((o, position) => ({ poll_id: data.id as string, label: o.label, book_id: o.book_id, position })))
+  if (optionsError) {
+    await supabase.from('polls').delete().eq('id', data.id as string)
+    throw optionsError
+  }
+}
+
+export async function deletePoll(id: string): Promise<void> {
+  const { error } = await supabase.from('polls').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchResults(pollId: string): Promise<Record<string, number>> {
+  const { data, error } = await supabase.rpc('poll_results', { p_poll_id: pollId })
+  if (error) throw error
+  return Object.fromEntries((data ?? []).map((r: { option_id: string; votes: number }) => [r.option_id, r.votes]))
+}
+
+export async function fetchMyVotes(userId: string): Promise<Record<string, string>> {
+  const { data, error } = await supabase.from('poll_votes').select('poll_id, option_id').eq('user_id', userId)
+  if (error) throw error
+  return Object.fromEntries((data ?? []).map((v) => [v.poll_id as string, v.option_id as string]))
+}
+
+/** Un voto por persona: para cambiarlo se retira el anterior y se emite el nuevo (solo con la votación abierta). */
+export async function castVote(pollId: string, optionId: string, userId: string, hadVote: boolean): Promise<void> {
+  if (hadVote) {
+    const { error } = await supabase.from('poll_votes').delete().eq('poll_id', pollId).eq('user_id', userId)
+    if (error) throw error
+  }
+  const { error } = await supabase.from('poll_votes').insert({ poll_id: pollId, user_id: userId, option_id: optionId })
+  if (error) throw error
+}
+
+export async function fetchReadingNow(): Promise<{ book_id: string; title: string; cover_url: string | null; readers: number }[]> {
+  const { data, error } = await supabase.rpc('club_reading_now')
+  if (error) throw error
+  return (data ?? []) as { book_id: string; title: string; cover_url: string | null; readers: number }[]
+}
