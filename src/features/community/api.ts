@@ -5,7 +5,7 @@ export const PAGE_SIZE = 15
 
 const POST_SELECT =
   'id, author_id, book_id, kind, body, rating, has_spoiler, created_at, ' +
-  'author:profiles(id, full_name, username, avatar_path), book:books(id, title, cover_url), ' +
+  'author:profiles!author_id(id, full_name, username, avatar_path), book:books!book_id(id, title, cover_url), ' +
   'likes:post_likes(count), comments:post_comments(count)'
 
 interface RawPost extends Omit<Post, 'like_count' | 'comment_count' | 'liked_by_me'> {
@@ -70,7 +70,7 @@ export async function setLike(postId: string, userId: string, like: boolean): Pr
 export async function fetchComments(postId: string): Promise<PostComment[]> {
   const { data, error } = await supabase
     .from('post_comments')
-    .select('id, post_id, author_id, body, created_at, author:profiles(id, full_name, username, avatar_path)')
+    .select('id, post_id, author_id, body, created_at, author:profiles!author_id(id, full_name, username, avatar_path)')
     .eq('post_id', postId)
     .order('created_at', { ascending: true })
     .limit(200)

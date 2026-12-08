@@ -96,7 +96,7 @@ export interface ShelfEntry extends UserBook {
 export async function fetchMyShelf(userId: string): Promise<ShelfEntry[]> {
   const { data, error } = await supabase
     .from('user_books')
-    .select(`${USER_BOOK_COLUMNS}, book:books(${BOOK_COLUMNS})`)
+    .select(`${USER_BOOK_COLUMNS}, book:books!book_id(${BOOK_COLUMNS})`)
     .eq('user_id', userId)
     .order('updated_at', { ascending: false })
   if (error) throw error
