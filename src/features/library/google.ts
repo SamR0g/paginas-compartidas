@@ -130,3 +130,23 @@ export async function searchBooks(query: string, signal?: AbortSignal): Promise<
     return []
   }
 }
+
+/**
+ * Open Library no incluye la descripción en la búsqueda; está en la ficha de la obra.
+ * Es un extra: si falla, el libro se agrega sin descripción.
+ */
+export async function fetchOpenLibraryDescription(googleBooksId: string, signal?: AbortSignal): Promise<string | null> {
+  if (!googleBooksId.startsWith('ol:')) return null
+  const olid = googleBooksId.slice(3)
+  if (!/^OL[0-9]+W$/.test(olid)) return null
+  try {
+    const res = await fetch(`https://openlibrary.org/works/${olid}.json`, { signal })
+    if (!res.ok) return null
+    const body = (await res.json()) as { description?: string | { value?: string } }
+    const raw = typeof body.description === 'string' ? body.description : body.description?.value
+    const text = raw?.split(/\r?\n-{3,}/)[0]?.trim()
+    return text ? text.slice(0, 4000) : null
+  } catch {
+    return null
+  }
+}

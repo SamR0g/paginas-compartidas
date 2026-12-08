@@ -40,7 +40,7 @@ export const useGoogleSearch = (query: string) =>
 export function useAddBook(userId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (draft: BookDraft) => addBookToCatalog(draft, userId),
+    mutationFn: (args: { draft: BookDraft; cover?: File | null }) => addBookToCatalog(args.draft, userId, args.cover),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['catalog'] }),
   })
 }

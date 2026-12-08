@@ -1,9 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }))
 
 import { datesForStatus, escapeLike } from '@/features/library/api'
-import { normalizeOpenLibraryDoc, normalizeVolume } from '@/features/library/google'
+import { fetchOpenLibraryDescription, normalizeOpenLibraryDoc, normalizeVolume } from '@/features/library/google'
 
 describe('normalizeVolume', () => {
   it('convierte un resultado de Google Books', () => {
@@ -85,5 +85,22 @@ describe('normalizeOpenLibraryDoc', () => {
   it('descarta lo que no tiene título o clave', () => {
     expect(normalizeOpenLibraryDoc({ title: 'x' })).toBeNull()
     expect(normalizeOpenLibraryDoc({ key: '/works/OL1W' })).toBeNull()
+  })
+})
+
+describe('fetchOpenLibraryDescription', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('lee la descripción (texto o {value}) y corta las secciones extra', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ description: { value: 'Una novela.\r\n----------\nFuentes' } }) }))
+    expect(await fetchOpenLibraryDescription('ol:OL45883W')).toBe('Una novela.')
+  })
+  it('no consulta ids que no son de Open Library y tolera fallos', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error('red'))
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await fetchOpenLibraryDescription('abc123')).toBeNull()
+    expect(await fetchOpenLibraryDescription('ol:../evil')).toBeNull()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(await fetchOpenLibraryDescription('ol:OL1W')).toBeNull()
   })
 })
