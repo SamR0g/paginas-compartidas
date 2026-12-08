@@ -6,7 +6,6 @@ import { firstName, greetingForHour } from '@/utils/format'
 
 // Lo que viene en el producto. Es solo informativo: no son botones ni aparentan funcionar.
 const COMING_SOON = [
-  'Tu biblioteca personal y el catálogo del club',
   'Registro de progreso de lectura',
   'El feed donde compartimos avances y reseñas',
 ]
@@ -28,7 +27,7 @@ export function HomePage() {
 
       <Card className="space-y-4">
         <h2 className="text-2xl">Estamos armando la biblioteca</h2>
-        <p className="text-ink-soft">Tu acceso y tu perfil ya funcionan. Lo siguiente en llegar:</p>
+        <p className="text-ink-soft">Tu acceso, tu perfil y la biblioteca ya funcionan. Lo siguiente en llegar:</p>
         <ul className="space-y-2.5">
           {COMING_SOON.map((item) => (
             <li key={item} className="flex items-start gap-3 text-[0.95rem]">
@@ -38,6 +37,17 @@ export function HomePage() {
           ))}
         </ul>
       </Card>
+
+      <Link
+        to="/libros"
+        className="group flex min-h-14 items-center justify-between rounded-card border border-line bg-surface px-6 shadow-soft transition hover:shadow-lift"
+      >
+        <span>
+          <span className="block font-medium">Ir a la biblioteca</span>
+          <span className="block text-sm text-ink-soft">Tu estantería y el catálogo del club</span>
+        </span>
+        <ArrowRight className="size-5 text-bronze transition group-hover:translate-x-1" aria-hidden />
+      </Link>
 
       {profile.role === 'admin' && (
         <Link

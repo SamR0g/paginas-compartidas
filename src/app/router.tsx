@@ -34,6 +34,9 @@ const routes: RouteObject[] = [
             element: <AppLayout />,
             children: [
               { index: true, lazy: page(() => import('@/pages/dashboard/HomePage'), 'HomePage') },
+              { path: 'libros', lazy: page(() => import('@/pages/library/LibraryPage'), 'LibraryPage') },
+              { path: 'libros/nuevo', lazy: page(() => import('@/pages/library/AddBookPage'), 'AddBookPage') },
+              { path: 'libros/:id', lazy: page(() => import('@/pages/library/BookPage'), 'BookPage') },
               { path: 'perfil', lazy: page(() => import('@/pages/profile/ProfilePage'), 'ProfilePage') },
               { path: 'u/:username', lazy: page(() => import('@/pages/profile/MemberProfilePage'), 'MemberProfilePage') },
             ],

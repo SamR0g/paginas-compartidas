@@ -34,3 +34,37 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   moderator: 'Moderación',
   member: 'Integrante',
 }
+
+export type ReadingStatus = 'want_to_read' | 'reading' | 'read' | 'abandoned'
+
+export const STATUS_LABELS: Record<ReadingStatus, string> = {
+  want_to_read: 'Quiero leer',
+  reading: 'Leyendo',
+  read: 'Leído',
+  abandoned: 'Abandonado',
+}
+
+export interface Book {
+  id: string
+  title: string
+  authors: string[]
+  description: string | null
+  cover_url: string | null
+  page_count: number | null
+  published_year: number | null
+  language: string | null
+  isbn: string | null
+  google_books_id: string | null
+  added_by: string | null
+  created_at: string
+}
+
+export interface UserBook {
+  user_id: string
+  book_id: string
+  status: ReadingStatus
+  rating: number | null
+  started_at: string | null
+  finished_at: string | null
+  created_at: string
+}

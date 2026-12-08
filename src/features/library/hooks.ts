@@ -1,0 +1,68 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { BookDraft } from './google'
+import { searchGoogleBooks } from './google'
+import { addBookToCatalog, fetchBook, fetchCatalog, fetchMyEntry, fetchMyShelf, removeEntry, saveEntry, type EntryPatch } from './api'
+import type { UserBook } from '@/types'
+
+export const libraryKeys = {
+  catalog: (search: string) => ['catalog', search] as const,
+  book: (id: string) => ['book', id] as const,
+  shelf: (userId: string) => ['shelf', userId] as const,
+  entry: (userId: string, bookId: string) => ['entry', userId, bookId] as const,
+  google: (q: string) => ['google-books', q] as const,
+}
+
+export const useCatalog = (search: string) =>
+  useQuery({ queryKey: libraryKeys.catalog(search), queryFn: () => fetchCatalog(search), staleTime: 30_000 })
+
+export const useBook = (id: string | undefined) =>
+  useQuery({ queryKey: libraryKeys.book(id ?? ''), queryFn: () => fetchBook(id as string), enabled: Boolean(id) })
+
+export const useMyShelf = (userId: string) =>
+  useQuery({ queryKey: libraryKeys.shelf(userId), queryFn: () => fetchMyShelf(userId) })
+
+export const useMyEntry = (userId: string, bookId: string | undefined) =>
+  useQuery({
+    queryKey: libraryKeys.entry(userId, bookId ?? ''),
+    queryFn: () => fetchMyEntry(userId, bookId as string),
+    enabled: Boolean(bookId),
+  })
+
+export const useGoogleSearch = (query: string) =>
+  useQuery({
+    queryKey: libraryKeys.google(query.trim().toLowerCase()),
+    queryFn: ({ signal }) => searchGoogleBooks(query, signal),
+    enabled: query.trim().length >= 3,
+    staleTime: 5 * 60_000,
+    retry: 1,
+  })
+
+export function useAddBook(userId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (draft: BookDraft) => addBookToCatalog(draft, userId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['catalog'] }),
+  })
+}
+
+export function useSaveEntry(userId: string, bookId: string, current: UserBook | null) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (patch: EntryPatch) => saveEntry(userId, bookId, patch, current),
+    onSuccess: (entry) => {
+      qc.setQueryData(libraryKeys.entry(userId, bookId), entry)
+      return qc.invalidateQueries({ queryKey: libraryKeys.shelf(userId) })
+    },
+  })
+}
+
+export function useRemoveEntry(userId: string, bookId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => removeEntry(userId, bookId),
+    onSuccess: () => {
+      qc.setQueryData(libraryKeys.entry(userId, bookId), null)
+      return qc.invalidateQueries({ queryKey: libraryKeys.shelf(userId) })
+    },
+  })
+}
