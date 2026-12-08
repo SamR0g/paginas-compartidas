@@ -7,6 +7,8 @@ import { Card } from '@/components/ui/Card'
 import { TextField } from '@/components/ui/Field'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Spinner } from '@/components/ui/Spinner'
+import { ProgressBar } from '@/features/library/components/ProgressBar'
+import { progressPercent } from '@/features/library/progress'
 import { BookRow } from '@/features/library/components/BookCard'
 import { useCatalog, useMyShelf } from '@/features/library/hooks'
 import { STATUS_LABELS, type ReadingStatus } from '@/types'
@@ -51,7 +53,15 @@ function MyShelf({ userId }: { userId: string }) {
           {rows.map((row) => (
             <li key={row.book_id}>
               <Link to={`/libros/${row.book_id}`} className="block rounded-card border border-line bg-surface p-4 shadow-soft transition hover:shadow-lift">
-                <BookRow book={row.book} badge={<Badge tone="forest">{STATUS_LABELS[row.status]}</Badge>} />
+                <BookRow book={row.book} badge={
+                    <div className="space-y-2">
+                      <Badge tone="forest">{STATUS_LABELS[row.status]}</Badge>
+                      {row.status === 'reading' && progressPercent(row.current_page, row.book.page_count) !== null && (
+                        <ProgressBar percent={progressPercent(row.current_page, row.book.page_count) ?? 0} label="Avance" />
+                      )}
+                    </div>
+                  }
+                />
               </Link>
             </li>
           ))}

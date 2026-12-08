@@ -2,10 +2,11 @@ import { supabase } from '@/integrations/supabase/client'
 import type { Book, ReadingStatus, UserBook } from '@/types'
 import { fetchOpenLibraryDescription, type BookDraft } from './google'
 import { compressCover } from '@/utils/image'
+import { clampPage, statusAfterProgress } from './progress'
 
 const BOOK_COLUMNS =
   'id, title, authors, description, cover_url, page_count, published_year, language, isbn, google_books_id, added_by, created_at'
-const USER_BOOK_COLUMNS = 'user_id, book_id, status, rating, started_at, finished_at, created_at'
+const USER_BOOK_COLUMNS = 'user_id, book_id, status, rating, started_at, finished_at, current_page, share_progress, created_at'
 
 /** Quita comodines de LIKE para que lo que escribe la persona se busque literal. */
 export function escapeLike(term: string): string {
@@ -116,6 +117,8 @@ export async function fetchMyEntry(userId: string, bookId: string): Promise<User
 export interface EntryPatch {
   status: ReadingStatus
   rating?: number | null
+  /** Total de páginas del libro: al marcarlo como leído se completa el avance. */
+  pageCount?: number | null
 }
 
 /** Fechas automáticas: al empezar a leer se marca el inicio; al terminar, el fin. */
@@ -132,6 +135,7 @@ export async function saveEntry(userId: string, bookId: string, patch: EntryPatc
     book_id: bookId,
     status: patch.status,
     ...(patch.rating !== undefined ? { rating: patch.rating } : {}),
+    ...(patch.status === 'read' && patch.pageCount ? { current_page: patch.pageCount } : {}),
     ...datesForStatus(patch.status, current, today),
   }
   const { data, error } = await supabase.from('user_books').upsert(row, { onConflict: 'user_id,book_id' }).select(USER_BOOK_COLUMNS).single()
@@ -142,4 +146,55 @@ export async function saveEntry(userId: string, bookId: string, patch: EntryPatc
 export async function removeEntry(userId: string, bookId: string): Promise<void> {
   const { error } = await supabase.from('user_books').delete().eq('user_id', userId).eq('book_id', bookId)
   if (error) throw error
+}
+
+/** Guarda el avance (y lo anota en el historial). Puede cambiar el estado, ver statusAfterProgress. */
+export async function saveProgress(
+  userId: string,
+  bookId: string,
+  rawPage: number,
+  pageCount: number | null,
+  current: UserBook,
+): Promise<UserBook> {
+  const page = clampPage(rawPage, pageCount)
+  const status = statusAfterProgress(current.status, page, pageCount)
+  const today = new Date().toISOString().slice(0, 10)
+  const { data, error } = await supabase
+    .from('user_books')
+    .update({ current_page: page, status, ...datesForStatus(status, current, today) })
+    .eq('user_id', userId)
+    .eq('book_id', bookId)
+    .select(USER_BOOK_COLUMNS)
+    .single()
+  if (error) throw error
+  // El historial es secundario: si falla no se pierde el avance ya guardado.
+  await supabase.from('progress_logs').insert({ user_id: userId, book_id: bookId, page })
+  return data as unknown as UserBook
+}
+
+export async function setShareProgress(userId: string, bookId: string, share: boolean): Promise<UserBook> {
+  const { data, error } = await supabase
+    .from('user_books')
+    .update({ share_progress: share })
+    .eq('user_id', userId)
+    .eq('book_id', bookId)
+    .select(USER_BOOK_COLUMNS)
+    .single()
+  if (error) throw error
+  return data as unknown as UserBook
+}
+
+export interface ClubReader {
+  user_id: string
+  full_name: string
+  username: string | null
+  avatar_path: string | null
+  status: ReadingStatus
+  current_page: number | null
+}
+
+export async function fetchClubProgress(bookId: string): Promise<ClubReader[]> {
+  const { data, error } = await supabase.rpc('club_progress', { p_book_id: bookId })
+  if (error) throw error
+  return (data ?? []) as ClubReader[]
 }

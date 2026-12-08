@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { BookDraft } from './google'
 import { searchBooks } from './google'
-import { addBookToCatalog, fetchBook, fetchCatalog, fetchMyEntry, fetchMyShelf, removeEntry, saveEntry, type EntryPatch } from './api'
+import { addBookToCatalog, fetchBook, fetchCatalog, fetchMyEntry, fetchMyShelf, removeEntry, saveEntry, saveProgress, setShareProgress, fetchClubProgress, type EntryPatch } from './api'
 import type { UserBook } from '@/types'
 
 export const libraryKeys = {
@@ -9,6 +9,7 @@ export const libraryKeys = {
   book: (id: string) => ['book', id] as const,
   shelf: (userId: string) => ['shelf', userId] as const,
   entry: (userId: string, bookId: string) => ['entry', userId, bookId] as const,
+  club: (bookId: string) => ['club-progress', bookId] as const,
   google: (q: string) => ['google-books', q] as const,
 }
 
@@ -51,6 +52,7 @@ export function useSaveEntry(userId: string, bookId: string, current: UserBook |
     mutationFn: (patch: EntryPatch) => saveEntry(userId, bookId, patch, current),
     onSuccess: (entry) => {
       qc.setQueryData(libraryKeys.entry(userId, bookId), entry)
+      void qc.invalidateQueries({ queryKey: libraryKeys.club(bookId) })
       return qc.invalidateQueries({ queryKey: libraryKeys.shelf(userId) })
     },
   })
@@ -62,7 +64,30 @@ export function useRemoveEntry(userId: string, bookId: string) {
     mutationFn: () => removeEntry(userId, bookId),
     onSuccess: () => {
       qc.setQueryData(libraryKeys.entry(userId, bookId), null)
+      void qc.invalidateQueries({ queryKey: libraryKeys.club(bookId) })
       return qc.invalidateQueries({ queryKey: libraryKeys.shelf(userId) })
     },
   })
+}
+
+export const useClubProgress = (bookId: string) =>
+  useQuery({ queryKey: libraryKeys.club(bookId), queryFn: () => fetchClubProgress(bookId), staleTime: 30_000 })
+
+function useEntryUpdate(userId: string, bookId: string) {
+  const qc = useQueryClient()
+  return (entry: UserBook) => {
+    qc.setQueryData(libraryKeys.entry(userId, bookId), entry)
+    void qc.invalidateQueries({ queryKey: libraryKeys.shelf(userId) })
+    void qc.invalidateQueries({ queryKey: libraryKeys.club(bookId) })
+  }
+}
+
+export function useSaveProgress(userId: string, bookId: string, pageCount: number | null, current: UserBook) {
+  const update = useEntryUpdate(userId, bookId)
+  return useMutation({ mutationFn: (page: number) => saveProgress(userId, bookId, page, pageCount, current), onSuccess: update })
+}
+
+export function useSetShareProgress(userId: string, bookId: string) {
+  const update = useEntryUpdate(userId, bookId)
+  return useMutation({ mutationFn: (share: boolean) => setShareProgress(userId, bookId, share), onSuccess: update })
 }

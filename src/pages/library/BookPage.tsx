@@ -6,6 +6,7 @@ import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Spinner } from '@/components/ui/Spinner'
 import { BookMeta } from '@/features/library/components/BookCard'
 import { BookCover } from '@/features/library/components/BookCover'
+import { ClubReaders } from '@/features/library/components/ClubReaders'
 import { StatusPicker } from '@/features/library/components/StatusPicker'
 import { useBook } from '@/features/library/hooks'
 
@@ -38,8 +39,14 @@ export function BookPage() {
         </div>
       </div>
       <Card>
-        <StatusPicker userId={profile.id} bookId={b.id} />
+        <StatusPicker userId={profile.id} bookId={b.id} pageCount={b.page_count} />
       </Card>
+      <section aria-labelledby="club" className="space-y-4">
+        <h2 id="club" className="text-xl">
+          El club lo está leyendo
+        </h2>
+        <ClubReaders bookId={b.id} pageCount={b.page_count} />
+      </section>
     </div>
   )
 }
