@@ -21,6 +21,7 @@ Plataforma privada y PWA para un club de lectura. React + Vite + TypeScript + Ta
 1. Crea un proyecto en [supabase.com](https://supabase.com).
 2. **Authentication → Sign In / Providers:** deja activo el proveedor *Email* y **desactiva "Allow new users to sign up"**. En la configuración de contraseñas fija la longitud mínima en **10**.
 3. **SQL Editor:** pega y ejecuta `supabase/migrations/20261208000001_identity.sql`.
+   Después ejecuta `supabase/migrations/20261208000002_grant_service_role_access.sql` (da permisos al `service_role` que usan las Edge Functions; sin esto crear invitaciones falla).
 4. **Settings → API Keys:** si ves *Create new API keys*, créalas. Necesitas la clave **publishable** (`sb_publishable_...`). La clave *secret* **nunca** va al frontend.
 
 ### 2. Edge Functions
