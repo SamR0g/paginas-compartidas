@@ -31,7 +31,7 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
   const edited = new Date(post.updated_at).getTime() - new Date(post.created_at).getTime() > 60_000
 
   return (
-    <article className="space-y-4 rounded-card border border-line bg-surface p-5 shadow-soft">
+    <article className="min-w-0 space-y-4 rounded-card border border-line bg-surface p-5 shadow-soft">
       <header className="flex items-start gap-3">
         <Avatar name={name} url={avatar} size="md" />
         <div className="min-w-0 flex-1">

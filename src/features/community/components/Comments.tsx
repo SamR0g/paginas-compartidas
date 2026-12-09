@@ -81,14 +81,14 @@ export function Comments({ postId, userId, isStaff }: { postId: string; userId: 
         </div>
       )}
       <form
-        className="flex gap-2"
+        className="flex items-center gap-2"
         onSubmit={(e) => {
           e.preventDefault()
           if (body.trim() || image) add.mutate({ body: body.trim(), image }, { onSuccess: () => { setBody(''); setImage(null) } })
         }}
       >
         <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { setImage(e.target.files?.[0] ?? null); e.target.value = '' }} />
-        <button type="button" aria-label="Adjuntar imagen" onClick={() => file.current?.click()} className="grid size-11 shrink-0 place-items-center rounded-full border border-line hover:bg-sunken">
+        <button type="button" aria-label="Adjuntar imagen" onClick={() => file.current?.click()} className="grid size-11 shrink-0 place-items-center rounded-full border border-line hover:bg-sunken max-lg:size-12">
           <ImagePlus className="size-5" aria-hidden />
         </button>
         <input
@@ -97,7 +97,7 @@ export function Comments({ postId, userId, isStaff }: { postId: string; userId: 
           maxLength={1000}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          className="min-h-11 flex-1 rounded-full border border-line bg-surface px-4 focus:border-bronze focus:outline-none focus:ring-2 focus:ring-bronze/30"
+          className="min-h-11 min-w-0 flex-1 rounded-full border border-line bg-surface px-4 max-lg:min-h-12 focus:border-bronze focus:outline-none focus:ring-2 focus:ring-bronze/30"
         />
         <Button type="submit" size="sm" loading={add.isPending} disabled={!body.trim() && !image}>
           Enviar
