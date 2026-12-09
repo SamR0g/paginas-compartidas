@@ -224,3 +224,31 @@ export async function deleteBlindRead(id: string): Promise<void> {
   const { error } = await supabase.from('blind_reads').delete().eq('id', id)
   if (error) throw error
 }
+
+// --- Cápsula literaria ---
+export interface Capsule {
+  id: string
+  author_id: string
+  author_name: string
+  for_club: boolean
+  open_at: string
+  created_at: string
+  opened: boolean
+  body: string | null
+}
+
+export async function fetchCapsules(): Promise<Capsule[]> {
+  const { data, error } = await supabase.rpc('capsules_list')
+  if (error) throw error
+  return (data ?? []) as Capsule[]
+}
+
+export async function createCapsule(userId: string, v: { body: string; open_at: string; for_club: boolean }): Promise<void> {
+  const { error } = await supabase.from('capsules').insert({ ...v, author_id: userId })
+  if (error) throw error
+}
+
+export async function deleteCapsule(id: string): Promise<void> {
+  const { error } = await supabase.from('capsules').delete().eq('id', id)
+  if (error) throw error
+}

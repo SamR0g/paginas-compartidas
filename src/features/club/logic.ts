@@ -38,3 +38,11 @@ export function localInputToISO(value: string, offsetMinutes = -6 * 60): string 
 export function clubDay(iso: string, offsetMinutes = -6 * 60): string {
   return new Date(new Date(iso).getTime() + offsetMinutes * 60_000).toISOString().slice(0, 10)
 }
+
+/** Texto de cuenta regresiva: "mañana", "en 12 días", "hoy". */
+export function opensIn(openAt: string, now: Date = new Date()): string {
+  const days = Math.ceil((new Date(openAt).getTime() - now.getTime()) / 86_400_000)
+  if (days <= 0) return 'hoy'
+  if (days === 1) return 'mañana'
+  return `en ${days} días`
+}

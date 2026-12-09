@@ -47,3 +47,13 @@ describe('ruleta', () => {
     expect([...d].sort((x, y) => x - y)).toEqual(d)
   })
 })
+
+import { opensIn } from '@/features/club/logic'
+describe('opensIn', () => {
+  const now = new Date('2026-12-08T12:00:00Z')
+  it('describe la cuenta regresiva', () => {
+    expect(opensIn('2026-12-08T13:00:00Z', now)).toBe('mañana')
+    expect(opensIn('2026-12-20T12:00:00Z', now)).toBe('en 12 días')
+    expect(opensIn('2026-12-01T12:00:00Z', now)).toBe('hoy')
+  })
+})

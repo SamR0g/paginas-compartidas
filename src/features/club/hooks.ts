@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  castVote, createAnnouncement, createBlindRead, deleteBlindRead, fetchBlindReads, deleteMeetingPhoto, fetchMeetingPhotos, fetchPhotoUrl, uploadMeetingPhoto, type MeetingPhoto, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
+  castVote, createAnnouncement, createCapsule, deleteCapsule, fetchCapsules, createBlindRead, deleteBlindRead, fetchBlindReads, deleteMeetingPhoto, fetchMeetingPhotos, fetchPhotoUrl, uploadMeetingPhoto, type MeetingPhoto, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
   fetchAnnouncements, fetchAttendees, fetchMeetings, fetchMyVotes, fetchPolls, fetchReadingNow, fetchResults,
   setAttendance, setMeetingCancelled, type NewMeeting, type NewPoll,
 } from './api'
@@ -87,4 +87,14 @@ export function useCreateBlindRead(userId: string) {
 export function useDeleteBlindRead() {
   const done = useInvalidate('blind-reads')
   return useMutation({ mutationFn: (id: string) => deleteBlindRead(id), onSuccess: done })
+}
+
+export const useCapsules = () => useQuery({ queryKey: ['capsules'], queryFn: fetchCapsules, staleTime: 30_000 })
+export function useCreateCapsule(userId: string) {
+  const done = useInvalidate('capsules')
+  return useMutation({ mutationFn: (v: { body: string; open_at: string; for_club: boolean }) => createCapsule(userId, v), onSuccess: done })
+}
+export function useDeleteCapsule() {
+  const done = useInvalidate('capsules')
+  return useMutation({ mutationFn: (id: string) => deleteCapsule(id), onSuccess: done })
 }
