@@ -1,23 +1,38 @@
 import { cn } from '@/utils/cn'
 
-/** Marca: libro abierto sobre verde bosque + nombre en serif. */
+/** Emblema del club (recortado y cuadrado) para espacios pequeños. */
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 512 512" className={cn('size-9', className)} role="img" aria-label="Páginas Compartidas">
-      <rect width="512" height="512" rx="112" fill="#24473a" />
-      <g transform="translate(256 262)">
-        <path d="M-20 -104 C-62 -122 -128 -122 -176 -100 L-176 98 C-128 76 -62 76 -20 94 Z" fill="#f6f1e6" />
-        <path d="M20 -104 C62 -122 128 -122 176 -100 L176 98 C128 76 62 76 20 94 Z" fill="#e8dfc8" />
-        <path d="M-20 -104 L-20 94 L20 94 L20 -104 Z" fill="#8c6a3f" />
-      </g>
-    </svg>
+    <img
+      src="/icons/icon-192.png"
+      alt="Páginas Compartidas"
+      width={192}
+      height={192}
+      className={cn('size-9 rounded-xl object-cover', className)}
+    />
+  )
+}
+
+/** Logo completo del club (emblema + "Club de lectura"). Fondo beige propio, redondeado. */
+export function BrandLogo({ className, priority = false }: { className?: string; priority?: boolean }) {
+  return (
+    <img
+      src="/logo.png"
+      alt="Páginas Compartidas · Club de lectura"
+      width={384}
+      height={511}
+      decoding="async"
+      fetchPriority={priority ? 'high' : undefined}
+      className={cn('h-auto w-48 rounded-3xl shadow-lift', className)}
+    />
   )
 }
 
 export function Brand({ className, stacked = false }: { className?: string; stacked?: boolean }) {
+  if (stacked) return <BrandLogo className={className} />
   return (
-    <div className={cn('flex items-center gap-3', stacked && 'flex-col text-center', className)}>
-      <BrandMark className={stacked ? 'size-14' : 'size-9'} />
+    <div className={cn('flex items-center gap-3', className)}>
+      <BrandMark />
       <span className="font-serif text-xl font-semibold leading-none tracking-tight">Páginas Compartidas</span>
     </div>
   )

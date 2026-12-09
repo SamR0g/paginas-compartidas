@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router-dom'
-import { Brand } from '@/components/ui/Brand'
+import { BrandLogo } from '@/components/ui/Brand'
 import { OfflineBanner } from '@/components/feedback/OfflineBanner'
 import { ThemeToggle } from '@/components/navigation/ThemeToggle'
 
@@ -9,9 +9,10 @@ export function AuthLayout() {
     <div className="min-h-dvh lg:grid lg:grid-cols-[1.05fr_1fr]">
       <OfflineBanner />
       <aside className="relative hidden overflow-hidden bg-forest p-12 text-forest-ink lg:flex lg:flex-col lg:justify-between">
-        <div className="flex items-center gap-3 font-serif text-xl">Páginas Compartidas</div>
+        <div className="font-serif text-xl">Páginas Compartidas</div>
+        <BrandLogo priority className="relative mx-auto w-64 shadow-2xl" />
         <blockquote className="max-w-md">
-          <p className="font-serif text-4xl leading-tight">Cada libro es mejor cuando alguien más también lo está leyendo.</p>
+          <p className="font-serif text-3xl leading-tight">Cada libro es mejor cuando alguien más también lo está leyendo.</p>
           <footer className="mt-6 text-sm tracking-wide opacity-80">El universo digital de nuestro club de lectura</footer>
         </blockquote>
         <div
@@ -26,10 +27,11 @@ export function AuthLayout() {
 
       <div className="flex min-h-dvh flex-col">
         <div className="flex items-center justify-between px-5 pt-5 lg:justify-end">
-          <Brand className="lg:hidden" />
+          <span className="lg:hidden" />
           <ThemeToggle />
         </div>
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-10">
+          <BrandLogo priority className="mx-auto mb-8 w-40 lg:hidden" />
           <Outlet />
         </main>
       </div>
