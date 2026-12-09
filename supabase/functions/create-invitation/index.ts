@@ -6,7 +6,8 @@ import { adminClient, requireAdmin } from '../_shared/supabase.ts'
 
 const ALLOWED_ROLES = ['member', 'moderator']
 const MIN_DAYS = 1
-const MAX_DAYS = 30
+const MAX_DAYS = 60
+const MAX_USES = 200
 
 Deno.serve(async (req) => {
   const early = preflightOrMethodGuard(req)
@@ -22,11 +23,15 @@ Deno.serve(async (req) => {
 
     const role = typeof body.role === 'string' ? body.role : 'member'
     const days = Number(body.expires_in_days ?? 7)
+    const maxUses = Number(body.max_uses ?? 1)
     const note = typeof body.note === 'string' ? body.note.trim() : ''
 
     if (!ALLOWED_ROLES.includes(role)) return fail(req, 400, 'invalid_role')
     if (!Number.isInteger(days) || days < MIN_DAYS || days > MAX_DAYS) {
       return fail(req, 400, 'invalid_expiration', `La caducidad debe estar entre ${MIN_DAYS} y ${MAX_DAYS} días.`)
+    }
+    if (!Number.isInteger(maxUses) || maxUses < 1 || maxUses > MAX_USES) {
+      return fail(req, 400, 'invalid_max_uses', `Los usos deben estar entre 1 y ${MAX_USES}.`)
     }
     if (note.length > 120) return fail(req, 400, 'invalid_note', 'La nota admite hasta 120 caracteres.')
 
@@ -38,6 +43,7 @@ Deno.serve(async (req) => {
       .insert({
         token_hash: await hashInvitationToken(token),
         role,
+        max_uses: maxUses,
         note: note || null,
         invited_by: caller.id,
         expires_at: expiresAt,

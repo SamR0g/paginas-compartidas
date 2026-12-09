@@ -13,6 +13,7 @@ import { useMembers } from '@/features/admin/hooks'
 import { useCreateInvitation, useInvitations, useRevokeInvitation } from '@/features/invitations/hooks'
 import {
   EXPIRATION_OPTIONS,
+  USES_OPTIONS,
   STATUS_LABELS,
   buildInvitationUrl,
   invitationStatus,
@@ -40,6 +41,7 @@ export function InvitationsPage() {
 
   const [role, setRole] = useState<Exclude<UserRole, 'admin'>>('member')
   const [days, setDays] = useState(7)
+  const [maxUses, setMaxUses] = useState(1)
   const [note, setNote] = useState('')
   const [created, setCreated] = useState<string | null>(null)
   const [toRevoke, setToRevoke] = useState<InvitationRow | null>(null)
@@ -51,7 +53,7 @@ export function InvitationsPage() {
     e.preventDefault()
     setMessage(null)
     try {
-      const result = await create.mutateAsync({ role, expires_in_days: days, note: note.trim() || undefined })
+      const result = await create.mutateAsync({ role, expires_in_days: days, max_uses: maxUses, note: note.trim() || undefined })
       setCreated(buildInvitationUrl(window.location.origin, result.token))
       setNote('')
     } catch (err) {
@@ -77,7 +79,7 @@ export function InvitationsPage() {
       <header>
         <h2 className="text-3xl">Invitaciones</h2>
         <p className="mt-1 text-ink-soft">
-          Cada invitación es un enlace de un solo uso. Compártelo por WhatsApp o como prefieras: no se envía ningún correo.
+          Cada invitación es un enlace que puede usar una persona o todo un grupo (tú eliges cuántas). Compártelo por WhatsApp o como prefieras: no se envía ningún correo.
         </p>
       </header>
 
@@ -98,6 +100,15 @@ export function InvitationsPage() {
                 <option key={o.days} value={o.days}>{o.label}</option>
               ))}
             </select>
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <label htmlFor="inv-uses" className="block text-sm font-medium">¿Quién puede usarlo?</label>
+            <select id="inv-uses" value={maxUses} onChange={(e) => setMaxUses(Number(e.target.value))} className={selectClass}>
+              {USES_OPTIONS.map((o) => (
+                <option key={o.uses} value={o.uses}>{o.label}</option>
+              ))}
+            </select>
+            <p className="text-sm text-ink-soft">Para el grupo de lectura elige «Hasta 25 personas» o más: el mismo enlace sirve para todos hasta agotarse o caducar.</p>
           </div>
           <div className="sm:col-span-2">
             <TextField label="Nota (opcional)" hint="Para recordar a quién se la diste. Solo la ve la administración." maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} />
@@ -132,12 +143,13 @@ export function InvitationsPage() {
                       <p className="flex flex-wrap items-center gap-2 text-sm">
                         <Badge tone={STATUS_TONE[status]}>{STATUS_LABELS[status]}</Badge>
                         <span className="font-medium">{ROLE_LABELS[inv.role]}</span>
+                        {inv.max_uses > 1 && <span className="text-ink-soft">· {inv.uses} de {inv.max_uses} usos</span>}
                         {inv.note && <span className="truncate text-ink-soft">· {inv.note}</span>}
                       </p>
                       <p className="mt-1 text-sm text-ink-soft">
                         Creada {formatDateTime(inv.created_at)}
                         {status === 'pending' && ` · caduca ${formatDateTime(inv.expires_at)}`}
-                        {status === 'accepted' && usedBy && ` · usada por ${usedBy}`}
+                        {status === 'accepted' && inv.max_uses === 1 && usedBy && ` · usada por ${usedBy}`}
                       </p>
                     </div>
                     {status === 'pending' && (

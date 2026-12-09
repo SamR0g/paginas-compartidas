@@ -29,6 +29,16 @@ export const EXPIRATION_OPTIONS = [
   { days: 7, label: '7 días' },
   { days: 14, label: '14 días' },
   { days: 30, label: '30 días' },
+  { days: 60, label: '60 días' },
+] as const
+
+/** Cuántas personas pueden crear su cuenta con un mismo enlace. */
+export const USES_OPTIONS = [
+  { uses: 1, label: 'Una sola persona' },
+  { uses: 10, label: 'Hasta 10 personas' },
+  { uses: 25, label: 'Hasta 25 personas' },
+  { uses: 50, label: 'Hasta 50 personas' },
+  { uses: 200, label: 'Hasta 200 personas' },
 ] as const
 
 export function buildInvitationUrl(origin: string, token: string): string {

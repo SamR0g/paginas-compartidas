@@ -2,7 +2,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { callFunction } from '@/integrations/supabase/functions'
 import type { InvitationRow, UserRole } from '@/types'
 
-const COLUMNS = 'id, role, note, invited_by, expires_at, accepted_at, accepted_by, revoked_at, created_at'
+const COLUMNS = 'id, role, note, invited_by, expires_at, accepted_at, accepted_by, revoked_at, max_uses, uses, created_at'
 
 export async function listInvitations(): Promise<InvitationRow[]> {
   const { data, error } = await supabase.from('invitations').select(COLUMNS).order('created_at', { ascending: false })
@@ -13,6 +13,7 @@ export async function listInvitations(): Promise<InvitationRow[]> {
 export interface CreateInvitationInput {
   role: Exclude<UserRole, 'admin'>
   expires_in_days: number
+  max_uses?: number
   note?: string
 }
 

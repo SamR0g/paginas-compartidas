@@ -2,7 +2,7 @@
 // (el registro público está desactivado).
 //
 // Atomicidad: la invitación se "reclama" con un único UPDATE condicionado
-// (vigente, sin usar, sin revocar). Si dos personas abren el mismo enlace a la vez,
+// (vigente, con usos disponibles, sin revocar). Si dos personas abren el mismo enlace a la vez,
 // solo una obtiene la fila. Si algo falla después, el reclamo se libera.
 import {
   EMAIL_PATTERN,
@@ -39,20 +39,16 @@ Deno.serve(async (req) => {
     const admin = adminClient()
 
     // 1. Reclamar la invitación de forma atómica.
-    const { data: claimed, error: claimError } = await admin
-      .from('invitations')
-      .update({ accepted_at: new Date().toISOString() })
-      .eq('token_hash', await hashInvitationToken(token))
-      .is('accepted_at', null)
-      .is('revoked_at', null)
-      .gt('expires_at', new Date().toISOString())
-      .select('id, role')
-      .maybeSingle()
+    // Un enlace puede servir a varias personas (max_uses); el reclamo suma un uso de forma atómica.
+    const { data: claimedRows, error: claimError } = await admin.rpc('claim_invitation', {
+      p_hash: await hashInvitationToken(token),
+    })
+    const claimed = (Array.isArray(claimedRows) ? claimedRows[0] : null) as { id: string; role: string } | null
 
     if (claimError) return fail(req, 500, 'internal_error')
     if (!claimed) return fail(req, 400, 'invitation_invalid', 'Esta invitación ya no es válida. Pide una nueva.')
 
-    const release = () => admin.from('invitations').update({ accepted_at: null, accepted_by: null }).eq('id', claimed.id)
+    const release = () => admin.rpc('release_invitation', { p_id: claimed.id })
 
     // 2. Crear el usuario (correo confirmado: no se envía ningún correo).
     const { data: created, error: createError } = await admin.auth.admin.createUser({

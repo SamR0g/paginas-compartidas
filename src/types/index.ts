@@ -26,6 +26,8 @@ export interface InvitationRow {
   accepted_at: string | null
   accepted_by: string | null
   revoked_at: string | null
+  max_uses: number
+  uses: number
   created_at: string
 }
 
