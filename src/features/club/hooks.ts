@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  castVote, createAnnouncement, deleteMeetingPhoto, fetchMeetingPhotos, fetchPhotoUrl, uploadMeetingPhoto, type MeetingPhoto, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
+  castVote, createAnnouncement, createBlindRead, deleteBlindRead, fetchBlindReads, deleteMeetingPhoto, fetchMeetingPhotos, fetchPhotoUrl, uploadMeetingPhoto, type MeetingPhoto, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
   fetchAnnouncements, fetchAttendees, fetchMeetings, fetchMyVotes, fetchPolls, fetchReadingNow, fetchResults,
   setAttendance, setMeetingCancelled, type NewMeeting, type NewPoll,
 } from './api'
@@ -77,4 +77,14 @@ export function useUploadPhotos(userId: string, meetingId: string) {
 export function useDeletePhoto() {
   const done = useInvalidate('meeting-photos')
   return useMutation({ mutationFn: (p: MeetingPhoto) => deleteMeetingPhoto(p), onSuccess: done })
+}
+
+export const useBlindReads = () => useQuery({ queryKey: ['blind-reads'], queryFn: fetchBlindReads, staleTime: 30_000 })
+export function useCreateBlindRead(userId: string) {
+  const done = useInvalidate('blind-reads')
+  return useMutation({ mutationFn: (v: { book_id: string; hint: string; reveal_at: string }) => createBlindRead(userId, v), onSuccess: done })
+}
+export function useDeleteBlindRead() {
+  const done = useInvalidate('blind-reads')
+  return useMutation({ mutationFn: (id: string) => deleteBlindRead(id), onSuccess: done })
 }

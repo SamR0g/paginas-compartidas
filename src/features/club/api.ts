@@ -195,3 +195,31 @@ export async function fetchPhotoUrl(path: string): Promise<string> {
   if (error || !data) throw error ?? new Error('No se pudo firmar la foto')
   return data.signedUrl
 }
+
+// --- Lectura a ciegas ---
+export interface BlindRead {
+  id: string
+  hint: string
+  reveal_at: string
+  revealed: boolean
+  book_id: string | null
+  title: string | null
+  authors: string[] | null
+  cover_url: string | null
+}
+
+export async function fetchBlindReads(): Promise<BlindRead[]> {
+  const { data, error } = await supabase.rpc('blind_reads_list')
+  if (error) throw error
+  return (data ?? []) as BlindRead[]
+}
+
+export async function createBlindRead(userId: string, v: { book_id: string; hint: string; reveal_at: string }): Promise<void> {
+  const { error } = await supabase.from('blind_reads').insert({ ...v, created_by: userId })
+  if (error) throw error
+}
+
+export async function deleteBlindRead(id: string): Promise<void> {
+  const { error } = await supabase.from('blind_reads').delete().eq('id', id)
+  if (error) throw error
+}
