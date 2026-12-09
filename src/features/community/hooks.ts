@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import { PAGE_SIZE, addComment, createPost, deleteComment, deletePost, fetchComments, fetchFeed, setLike, updatePost, type NewPost, type PostEdit } from './api'
+import { compressCover } from '@/utils/image'
+import { PAGE_SIZE, addComment, fetchCommentImageUrl, createPost, deleteComment, deletePost, fetchComments, fetchFeed, setLike, updatePost, type NewPost, type PostEdit } from './api'
 import type { Post, PostCategory } from '@/types'
 
 export const communityKeys = {
@@ -57,7 +58,7 @@ export const useComments = (postId: string, enabled: boolean) =>
 export function useAddComment(userId: string, postId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (body: string) => addComment(postId, userId, body),
+    mutationFn: (v: { body: string; image?: File | null }) => (async () => addComment(postId, userId, v.body, v.image ? await compressCover(v.image, 1600, 0.82) : null))(),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: communityKeys.comments(postId) })
       void qc.invalidateQueries({ queryKey: ['feed'] })
@@ -68,7 +69,7 @@ export function useAddComment(userId: string, postId: string) {
 export function useDeleteComment(postId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => deleteComment(id),
+    mutationFn: (c: { id: string; image_path: string | null }) => deleteComment(c.id, c.image_path),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: communityKeys.comments(postId) })
       void qc.invalidateQueries({ queryKey: ['feed'] })
@@ -80,3 +81,6 @@ export function useUpdatePost(postId: string) {
   const qc = useQueryClient()
   return useMutation({ mutationFn: (edit: PostEdit) => updatePost(postId, edit), onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }) })
 }
+
+export const useCommentImageUrl = (path: string | null) =>
+  useQuery({ queryKey: ['comment-image', path], queryFn: () => fetchCommentImageUrl(path as string), enabled: Boolean(path), staleTime: 50 * 60_000, gcTime: 55 * 60_000 }).data

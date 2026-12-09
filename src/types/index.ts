@@ -111,6 +111,7 @@ export interface PostComment {
   post_id: string
   author_id: string
   body: string
+  image_path: string | null
   created_at: string
   author: Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_path'> | null
 }

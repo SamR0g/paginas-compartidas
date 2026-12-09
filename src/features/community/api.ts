@@ -73,7 +73,7 @@ export async function setLike(postId: string, userId: string, like: boolean): Pr
 export async function fetchComments(postId: string): Promise<PostComment[]> {
   const { data, error } = await supabase
     .from('post_comments')
-    .select('id, post_id, author_id, body, created_at, author:profiles!author_id(id, full_name, username, avatar_path)')
+    .select('id, post_id, author_id, body, image_path, created_at, author:profiles!author_id(id, full_name, username, avatar_path)')
     .eq('post_id', postId)
     .order('created_at', { ascending: true })
     .limit(200)
@@ -81,14 +81,31 @@ export async function fetchComments(postId: string): Promise<PostComment[]> {
   return data as unknown as PostComment[]
 }
 
-export async function addComment(postId: string, authorId: string, body: string): Promise<void> {
-  const { error } = await supabase.from('post_comments').insert({ post_id: postId, author_id: authorId, body })
-  if (error) throw error
+/** Comenta con texto, imagen o ambos. La imagen (ya comprimida) va al bucket privado en la carpeta de quien comenta. */
+export async function addComment(postId: string, authorId: string, body: string, image?: Blob | null): Promise<void> {
+  let image_path: string | null = null
+  if (image) {
+    image_path = `${authorId}/${crypto.randomUUID()}.webp`
+    const { error: upErr } = await supabase.storage.from('comment-images').upload(image_path, image, { contentType: 'image/webp', upsert: false })
+    if (upErr) throw upErr
+  }
+  const { error } = await supabase.from('post_comments').insert({ post_id: postId, author_id: authorId, body, image_path })
+  if (error) {
+    if (image_path) await supabase.storage.from('comment-images').remove([image_path])
+    throw error
+  }
 }
 
-export async function deleteComment(id: string): Promise<void> {
+export async function deleteComment(id: string, imagePath?: string | null): Promise<void> {
   const { error } = await supabase.from('post_comments').delete().eq('id', id)
   if (error) throw error
+  if (imagePath) await supabase.storage.from('comment-images').remove([imagePath])
+}
+
+export async function fetchCommentImageUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from('comment-images').createSignedUrl(path, 60 * 60)
+  if (error || !data) throw error ?? new Error('No se pudo firmar la imagen')
+  return data.signedUrl
 }
 
 export interface PostEdit {
