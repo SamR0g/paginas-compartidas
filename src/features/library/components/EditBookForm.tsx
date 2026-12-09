@@ -5,6 +5,8 @@ import { TextAreaField, TextField } from '@/components/ui/Field'
 import { useUpdateBook } from '../hooks'
 import type { Book } from '@/types'
 
+const GENRES = ['Novela', 'Cuento', 'Fantasía', 'Ciencia ficción', 'Misterio', 'Terror', 'Romance', 'Histórica', 'Biografía', 'Ensayo', 'Poesía', 'Juvenil', 'Clásico', 'Autoayuda']
+
 /** Corrige los datos de un libro (lo puede hacer quien lo agregó o el staff; la base de datos lo exige). */
 export function EditBookForm({ book, onDone }: { book: Book; onDone: () => void }) {
   const update = useUpdateBook(book.id)
@@ -12,6 +14,7 @@ export function EditBookForm({ book, onDone }: { book: Book; onDone: () => void 
   const [authors, setAuthors] = useState(book.authors.join(', '))
   const [pages, setPages] = useState(book.page_count ? String(book.page_count) : '')
   const [description, setDescription] = useState(book.description ?? '')
+  const [genre, setGenre] = useState(book.genre ?? '')
   const pagesNum = Number.parseInt(pages, 10)
   const pagesOk = !pages || (pagesNum >= 1 && pagesNum <= 20000)
 
@@ -26,6 +29,7 @@ export function EditBookForm({ book, onDone }: { book: Book; onDone: () => void 
             authors: authors.split(',').map((a) => a.trim()).filter(Boolean).slice(0, 10),
             page_count: pages ? pagesNum : null,
             description: description.trim() || null,
+            genre: genre.trim() || null,
           },
           { onSuccess: onDone },
         )
@@ -40,6 +44,12 @@ export function EditBookForm({ book, onDone }: { book: Book; onDone: () => void 
         onChange={(e) => setPages(e.target.value.replace(/\D/g, ''))}
         error={pagesOk ? undefined : 'Debe estar entre 1 y 20000'}
       />
+      <TextField label="Género" list="book-genres" maxLength={40} value={genre} onChange={(e) => setGenre(e.target.value)} />
+      <datalist id="book-genres">
+        {GENRES.map((g) => (
+          <option key={g} value={g} />
+        ))}
+      </datalist>
       <TextAreaField label="Descripción" rows={6} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} />
       {update.isError && <Alert tone="error">No se pudo guardar. Intenta de nuevo.</Alert>}
       <div className="flex gap-3">

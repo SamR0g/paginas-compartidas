@@ -5,7 +5,7 @@ import { compressCover } from '@/utils/image'
 import { clampPage, statusAfterProgress } from './progress'
 
 const BOOK_COLUMNS =
-  'id, title, authors, description, cover_url, page_count, published_year, language, isbn, google_books_id, added_by, created_at'
+  'id, title, authors, description, cover_url, page_count, published_year, language, isbn, genre, google_books_id, added_by, created_at'
 const USER_BOOK_COLUMNS = 'user_id, book_id, status, rating, started_at, finished_at, current_page, share_progress, created_at'
 
 /** Quita comodines de LIKE para que lo que escribe la persona se busque literal. */
@@ -216,6 +216,7 @@ export interface BookEdit {
   authors: string[]
   description: string | null
   page_count: number | null
+  genre: string | null
 }
 
 export async function updateBook(id: string, edit: BookEdit): Promise<Book> {

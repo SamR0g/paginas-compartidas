@@ -54,6 +54,7 @@ export interface Book {
   published_year: number | null
   language: string | null
   isbn: string | null
+  genre: string | null
   google_books_id: string | null
   added_by: string | null
   created_at: string

@@ -5,6 +5,7 @@ const TABS = [
   { to: '/reuniones', label: 'Reuniones' },
   { to: '/votaciones', label: 'Votaciones' },
   { to: '/retos', label: 'Retos' },
+  { to: '/estadisticas', label: 'Datos' },
 ]
 
 /** Pestañas compartidas por las páginas de actividades del club. */

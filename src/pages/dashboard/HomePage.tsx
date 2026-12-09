@@ -113,6 +113,14 @@ export function HomePage() {
         <ArrowRight className="size-5 shrink-0 text-bronze transition group-hover:translate-x-1" aria-hidden />
       </Link>
 
+      <Link to="/estadisticas" className="flex items-center justify-between rounded-card border border-line bg-surface p-4 shadow-soft transition hover:shadow-lift">
+        <span>
+          <span className="block font-serif text-lg">El club en números</span>
+          <span className="block text-sm text-ink-soft">Estadísticas y «Nuestro año entre páginas»</span>
+        </span>
+        <ArrowRight className="size-5 text-bronze" aria-hidden />
+      </Link>
+
       <Section title="Mi lectura" to="/libros">
         {shelf.isLoading ? (
           <Spinner />
