@@ -2,6 +2,7 @@ import { supabase } from '@/integrations/supabase/client'
 import type { Book, ReadingStatus, UserBook } from '@/types'
 import { fetchOpenLibraryDescription, type BookDraft } from './google'
 import { compressCover } from '@/utils/image'
+import { todayISO } from '@/utils/format'
 import { clampPage, statusAfterProgress } from './progress'
 
 const BOOK_COLUMNS =
@@ -129,7 +130,7 @@ export function datesForStatus(status: ReadingStatus, current: Pick<UserBook, 's
 }
 
 export async function saveEntry(userId: string, bookId: string, patch: EntryPatch, current: UserBook | null): Promise<UserBook> {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayISO()
   const row = {
     user_id: userId,
     book_id: bookId,
@@ -158,7 +159,7 @@ export async function saveProgress(
 ): Promise<UserBook> {
   const page = clampPage(rawPage, pageCount)
   const status = statusAfterProgress(current.status, page, pageCount)
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayISO()
   const { data, error } = await supabase
     .from('user_books')
     .update({ current_page: page, status, ...datesForStatus(status, current, today) })
