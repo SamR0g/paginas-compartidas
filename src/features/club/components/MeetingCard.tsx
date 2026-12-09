@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Ban, BookOpen, MapPin, Pencil, Trash2 } from 'lucide-react'
+import { ShareButton } from '@/components/ui/ShareButton'
+import { meetingMessage } from '@/utils/share'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -78,6 +80,8 @@ export function MeetingCard({ meeting, attendees, photos = [], userId, canManage
         </div>
       )}
       {attend.isError && <Alert tone="error">No se pudo guardar tu respuesta.</Alert>}
+
+      {!past && !cancelled && <ShareButton text={meetingMessage(meeting)} />}
 
       <p className="text-sm text-ink-soft">
         {going.length === 0 ? 'Nadie ha confirmado todavía.' : `${past ? "Asistieron" : "Asistirán"} (${going.length}): ${going.map((a) => a.profile?.full_name ?? 'Integrante').join(', ')}`}

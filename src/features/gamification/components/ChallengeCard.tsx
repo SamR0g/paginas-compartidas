@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
+import { ShareButton } from '@/components/ui/ShareButton'
+import { challengeMessage } from '@/utils/share'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -78,6 +80,8 @@ export function ChallengeCard({ challenge, userId, joined, canManage }: { challe
             <p className="text-xs text-ink-soft">Al unirte, el club verá cuántos libros llevas en este reto (no cuáles).</p>
           </div>
         ))}
+
+      {status !== 'ended' && <ShareButton text={challengeMessage(challenge)} />}
 
       {progress.data && progress.data.length > 0 && (
         <ul className="space-y-3 border-t border-line pt-4">

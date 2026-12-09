@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Check, Pencil, Trash2, Trophy } from 'lucide-react'
+import { ShareButton } from '@/components/ui/ShareButton'
+import { pollMessage } from '@/utils/share'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -85,6 +87,7 @@ export function PollCard({ poll, userId, myVote, canManage }: { poll: Poll; user
         {state === 'open' ? (myVote ? 'Ya votaste. Puedes cambiar tu voto mientras siga abierta.' : 'Elige una opción para votar.') : `${total} ${total === 1 ? 'voto' : 'votos'}`}
         {showResults && state === 'open' && ` · ${total} ${total === 1 ? 'voto' : 'votos'}`}
       </p>
+      {state !== 'closed' && <ShareButton text={pollMessage(poll)} />}
       {vote.isError && <Alert tone="error">No se pudo registrar tu voto. Puede que la votación ya haya cerrado.</Alert>}
 
       <ConfirmDialog

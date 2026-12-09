@@ -11,6 +11,8 @@ import { BookSelect } from '@/features/club/components/BookSelect'
 import { useBlindReads, useCreateBlindRead, useDeleteBlindRead } from '@/features/club/hooks'
 import { localInputToISO } from '@/features/club/logic'
 import { BookCover } from '@/features/library/components/BookCover'
+import { ShareButton } from '@/components/ui/ShareButton'
+import { blindReadMessage } from '@/utils/share'
 import { formatDateTime } from '@/utils/format'
 
 function NewBlindForm({ userId }: { userId: string }) {
@@ -71,6 +73,7 @@ export function BlindReadsPage() {
                 )}
                 {r.revealed && r.authors && <p className="text-sm text-ink-soft">{r.authors.join(', ')}</p>}
                 <p className="text-sm">«{r.hint}»</p>
+                {!r.revealed && <ShareButton text={blindReadMessage(r.hint, r.reveal_at)} label="Compartir" className="mt-2" />}
                 <p className="text-xs text-ink-soft">{r.revealed ? 'Revelado' : 'Se revela'} {formatDateTime(r.reveal_at)}</p>
               </div>
               {staff && (
