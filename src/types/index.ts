@@ -94,6 +94,7 @@ export interface Post {
   has_spoiler: boolean
   category: PostCategory
   spoiler_page: number | null
+  meeting_id: string | null
   created_at: string
   updated_at: string
   author: Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_path'> | null

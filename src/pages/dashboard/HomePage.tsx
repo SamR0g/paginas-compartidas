@@ -14,14 +14,15 @@ import { useBadges, useChallenges, useProgressDays } from '@/features/gamificati
 import { currentStreak } from '@/features/gamification/logic'
 import { challengeStatus } from '@/features/gamification/logic'
 import { BookCover } from '@/features/library/components/BookCover'
+import { QuickProgress } from '@/features/library/components/QuickProgress'
 import { ProgressBar } from '@/features/library/components/ProgressBar'
 import { progressPercent } from '@/features/library/progress'
 import { useMyShelf } from '@/features/library/hooks'
 import { firstName, formatDateTime, greetingForHour, timeAgo, todayISO } from '@/utils/format'
 
-function Section({ title, to, children }: { title: string; to?: string; children: React.ReactNode }) {
+function Section({ title, to, id, children }: { title: string; to?: string; id?: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className="space-y-3">
+    <section id={id} aria-label={title} className="scroll-mt-20 space-y-3">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-xl">{title}</h2>
         {to && (
@@ -59,6 +60,7 @@ export function HomePage() {
   const activeChallenges = (challenges.data ?? []).filter((c) => challengeStatus(c, today) === 'active')
   const recent = (feed.data?.pages[0] ?? []).slice(0, 3)
   const streak = currentStreak(days.data ?? [], today)
+  const loggedToday = (days.data ?? []).includes(today)
   const earnedCount = badges.data?.length ?? 0
   const isStaff = profile.role === 'admin' || profile.role === 'moderator'
 
@@ -72,9 +74,15 @@ export function HomePage() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link to="/libros" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 font-medium text-forest-ink shadow-soft transition hover:brightness-110">
-            Actualizar mi avance
-          </Link>
+          {summary.reading.length > 0 ? (
+            <a href="#mi-lectura" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 font-medium text-forest-ink shadow-soft transition hover:brightness-110">
+              Registrar mi avance de hoy
+            </a>
+          ) : (
+            <Link to="/libros" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 font-medium text-forest-ink shadow-soft transition hover:brightness-110">
+              Elegir qué leer
+            </Link>
+          )}
           <Link to="/comunidad" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-5 font-medium transition hover:bg-sunken">
             <Plus className="size-4" aria-hidden /> Publicar
           </Link>
@@ -99,7 +107,7 @@ export function HomePage() {
         </Section>
       )}
 
-      <Section title="Mi lectura" to="/libros">
+      <Section title="Mi lectura" to="/libros" id="mi-lectura">
         {shelf.isLoading ? (
           <Spinner />
         ) : (
@@ -116,8 +124,8 @@ export function HomePage() {
                 {summary.reading.slice(0, 4).map((e) => {
                   const percent = progressPercent(e.current_page, e.book.page_count)
                   return (
-                    <li key={e.book_id}>
-                      <Link to={`/libros/${e.book_id}`} className="flex gap-4 rounded-card border border-line bg-surface p-3 shadow-soft transition hover:shadow-lift">
+                    <li key={e.book_id} className="space-y-0 rounded-card border border-line bg-surface p-3 shadow-soft">
+                      <Link to={`/libros/${e.book_id}`} className="flex gap-4 pb-3">
                         <BookCover title={e.book.title} url={e.book.cover_url} className="w-14 shrink-0" />
                         <div className="min-w-0 flex-1 space-y-2 self-center">
                           <p className="line-clamp-2 font-medium leading-snug">{e.book.title}</p>
@@ -131,6 +139,7 @@ export function HomePage() {
                           )}
                         </div>
                       </Link>
+                      <QuickProgress userId={userId} entry={e} />
                     </li>
                   )
                 })}
@@ -165,7 +174,7 @@ export function HomePage() {
         <span className="min-w-0 flex-1">
           <span className="block font-serif text-xl">Mi pasaporte de lectura</span>
           <span className="block text-sm text-ink-soft">
-            {earnedCount} de {BADGES.length} insignias · <Flame className="mb-0.5 inline size-3.5 text-bronze" aria-hidden /> racha de {streak} {streak === 1 ? 'día' : 'días'} · calendario y sellos
+            {earnedCount} de {BADGES.length} insignias · <Flame className="mb-0.5 inline size-3.5 text-bronze" aria-hidden /> racha de {streak} {streak === 1 ? 'día' : 'días'} · {loggedToday ? 'hoy ya cuenta ✓' : 'registra tu avance hoy'}
           </span>
         </span>
         <ArrowRight className="size-5 shrink-0 text-bronze transition group-hover:translate-x-1" aria-hidden />

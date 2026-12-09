@@ -84,7 +84,15 @@ function useEntryUpdate(userId: string, bookId: string) {
 
 export function useSaveProgress(userId: string, bookId: string, pageCount: number | null, current: UserBook) {
   const update = useEntryUpdate(userId, bookId)
-  return useMutation({ mutationFn: (page: number) => saveProgress(userId, bookId, page, pageCount, current), onSuccess: update })
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (page: number) => saveProgress(userId, bookId, page, pageCount, current),
+    onSuccess: (entry) => {
+      void qc.invalidateQueries({ queryKey: ['progress-days'] })
+      void qc.invalidateQueries({ queryKey: ['month-logs'] })
+      return update(entry)
+    },
+  })
 }
 
 export function useSetShareProgress(userId: string, bookId: string) {

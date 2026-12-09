@@ -1,3 +1,4 @@
+import { PhotoStrip } from '@/features/club/components/PhotoStrip'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EyeOff, Heart, MessageCircle, Pencil, Star, Trash2 } from 'lucide-react'
@@ -44,7 +45,7 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
           <p className="text-sm text-ink-soft">{timeAgo(post.created_at)}{edited && ' · editado'}</p>
         </div>
         {post.kind === 'review' && <Badge tone="bronze">Reseña</Badge>}
-        {isAuthor && !editing && (
+        {isAuthor && !editing && !post.meeting_id && (
           <button type="button" aria-label="Editar publicación" onClick={() => setEditing(true)} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-sunken hover:text-ink">
             <Pencil className="size-4" aria-hidden />
           </button>
@@ -72,7 +73,7 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
         </div>
       )}
 
-      {editing ? (
+      {editing && !post.meeting_id ? (
         <EditPostForm post={post} onDone={() => setEditing(false)} />
       ) : (
         <>
@@ -90,6 +91,7 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
 
         </>
       )}
+      {post.meeting_id && <PhotoStrip meetingId={post.meeting_id} authorId={post.author_id} />}
 
       <footer className="flex items-center gap-2">
         <button
