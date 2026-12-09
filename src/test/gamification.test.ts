@@ -21,7 +21,7 @@ describe('describeNotification', () => {
       text: 'Ana Pérez compartió su avance en «It»', to: '/libros/b2',
     })
     expect(describeNotification({ ...base, type: 'badge', actor: null, badge_key: 'first_book' })).toEqual({
-      text: 'Ganaste la insignia «Primer libro»', to: '/pasaporte',
+      text: 'Ganaste la insignia «Primera página»', to: '/pasaporte',
     })
     expect(describeNotification({ ...base, type: 'challenge', actor: null, challenge: { title: 'Verano' } })).toEqual({
       text: 'Nuevo reto: «Verano»', to: '/retos',
@@ -72,5 +72,57 @@ describe('fechas', () => {
   it('formatDateOnly no se desfasa un día', () => {
     expect(formatDateOnly('2026-12-08')).toMatch(/8/)
     expect(formatDateOnly('2026-12-08')).toMatch(/2026/)
+  })
+})
+
+import { BADGES, BADGE_BY_KEY } from '@/features/gamification/badges'
+import { groupByDay, monthGrid, shiftMonth } from '@/features/gamification/calendar'
+
+describe('catálogo de insignias', () => {
+  it('claves únicas y con rareza, descripción e ícono', () => {
+    expect(new Set(BADGES.map((b) => b.key)).size).toBe(BADGES.length)
+    expect(BADGES.length).toBeGreaterThanOrEqual(19)
+    for (const b of BADGES) {
+      expect(b.description.length).toBeGreaterThan(5)
+      expect(['common', 'rare', 'epic']).toContain(b.rarity)
+    }
+    expect(BADGE_BY_KEY.streak_30.rarity).toBe('epic')
+  })
+})
+
+describe('monthGrid', () => {
+  it('diciembre 2026 empieza en martes y llena semanas completas', () => {
+    const weeks = monthGrid(2026, 12)
+    expect(weeks.every((w) => w.length === 7)).toBe(true)
+    const flat = weeks.flat()
+    expect(flat[0]).toMatchObject({ date: '2026-11-29', inMonth: false })
+    expect(flat.find((c) => c.date === '2026-12-01')).toMatchObject({ inMonth: true, day: 1 })
+    expect(flat.filter((c) => c.inMonth)).toHaveLength(31)
+  })
+  it('febrero 2026 cabe en 4 semanas exactas', () => {
+    expect(monthGrid(2026, 2)).toHaveLength(4)
+  })
+})
+
+describe('shiftMonth', () => {
+  it('cruza el cambio de año', () => {
+    expect(shiftMonth(2026, 12, 1)).toEqual({ year: 2027, month: 1 })
+    expect(shiftMonth(2026, 1, -1)).toEqual({ year: 2025, month: 12 })
+  })
+})
+
+describe('groupByDay', () => {
+  const book = (id: string) => ({ id, title: `Libro ${id}`, cover_url: null })
+  it('agrupa por día y conserva la última página de cada libro', () => {
+    const out = groupByDay([
+      { day: '2026-12-08', page: 10, logged_at: '2026-12-08T10:00:00Z', book: book('a') },
+      { day: '2026-12-08', page: 40, logged_at: '2026-12-08T20:00:00Z', book: book('a') },
+      { day: '2026-12-08', page: 5, logged_at: '2026-12-08T21:00:00Z', book: book('b') },
+      { day: '2026-12-09', page: 7, logged_at: '2026-12-09T10:00:00Z', book: book('a') },
+      { day: '2026-12-09', page: 1, logged_at: '2026-12-09T11:00:00Z', book: null },
+    ])
+    expect(out['2026-12-08']).toHaveLength(2)
+    expect(out['2026-12-08']?.find((b) => b.id === 'a')?.lastPage).toBe(40)
+    expect(out['2026-12-09']).toHaveLength(1)
   })
 })

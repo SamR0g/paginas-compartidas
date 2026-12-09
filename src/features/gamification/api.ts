@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client'
 import type { BadgeKey, Book, Challenge } from '@/types'
+import type { LogRow } from './calendar'
 
 export async function fetchBadges(userId: string): Promise<{ badge_key: BadgeKey; earned_at: string }[]> {
   const { data, error } = await supabase.from('user_badges').select('badge_key, earned_at').eq('user_id', userId)
@@ -86,4 +87,26 @@ export async function fetchProgressDays(userId: string): Promise<string[]> {
   if (error) throw error
   const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' })
   return [...new Set((data ?? []).map((r) => fmt.format(new Date(r.logged_at as string))))]
+}
+
+const clubDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' })
+
+/** Registros de avance de un mes (hora del club), con el libro de cada uno. */
+export async function fetchMonthLogs(userId: string, year: number, month: number): Promise<LogRow[]> {
+  // Margen de un día a cada lado: el filtro exacto se hace por fecha local del club.
+  const from = new Date(Date.UTC(year, month - 1, 1) - 86_400_000).toISOString()
+  const to = new Date(Date.UTC(year, month, 1) + 2 * 86_400_000).toISOString()
+  const { data, error } = await supabase
+    .from('progress_logs')
+    .select('page, logged_at, book:books!book_id(id, title, cover_url)')
+    .eq('user_id', userId)
+    .gte('logged_at', from)
+    .lt('logged_at', to)
+    .order('logged_at', { ascending: true })
+    .limit(2000)
+  if (error) throw error
+  const prefix = `${year}-${String(month).padStart(2, '0')}`
+  return (data as unknown as Omit<LogRow, 'day'>[])
+    .map((r) => ({ ...r, day: clubDay.format(new Date(r.logged_at)) }))
+    .filter((r) => r.day.startsWith(prefix))
 }

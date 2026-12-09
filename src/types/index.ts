@@ -94,6 +94,7 @@ export interface Post {
   category: PostCategory
   spoiler_page: number | null
   created_at: string
+  updated_at: string
   author: Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_path'> | null
   book: Pick<Book, 'id' | 'title' | 'cover_url'> | null
   like_count: number
@@ -129,7 +130,12 @@ export interface AppNotification {
   announcement: { title: string } | null
 }
 
-export type BadgeKey = 'first_book' | 'five_books' | 'ten_books' | 'first_review' | 'talkative' | 'streak_7'
+export type BadgeKey =
+  | 'first_book' | 'five_books' | 'ten_books' | 'twentyfive_books'
+  | 'first_post' | 'first_review' | 'critic' | 'talkative' | 'popular'
+  | 'streak_3' | 'streak_7' | 'streak_30'
+  | 'marathoner' | 'pages_1000'
+  | 'voter' | 'challenger' | 'challenge_done' | 'club_spirit' | 'open_reader'
 
 export interface Challenge {
   id: string

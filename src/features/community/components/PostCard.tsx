@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { EyeOff, Heart, MessageCircle, Star, Trash2 } from 'lucide-react'
+import { EyeOff, Heart, MessageCircle, Pencil, Star, Trash2 } from 'lucide-react'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useAvatarUrl } from '@/features/profile/hooks'
 import { useDeletePost, useToggleLike } from '../hooks'
 import { Comments } from './Comments'
+import { EditPostForm } from './EditPostForm'
 import { spoilerState, type MyBookProgress } from '../spoilers'
 import { CATEGORY_LABELS } from '@/types'
 import { cn } from '@/utils/cn'
@@ -19,11 +20,14 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
   const [revealed, setRevealed] = useState(false)
   const showText = !spoiler.hidden || revealed
   const [confirm, setConfirm] = useState(false)
+  const [editing, setEditing] = useState(false)
   const like = useToggleLike(userId)
   const remove = useDeletePost()
   const avatar = useAvatarUrl(post.author?.avatar_path)
   const name = post.author?.full_name ?? 'Integrante'
-  const canDelete = isStaff || post.author_id === userId
+  const isAuthor = post.author_id === userId
+  const canDelete = isStaff || isAuthor
+  const edited = new Date(post.updated_at).getTime() - new Date(post.created_at).getTime() > 60_000
 
   return (
     <article className="space-y-4 rounded-card border border-line bg-surface p-5 shadow-soft">
@@ -37,9 +41,14 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
               <span className="font-medium">{name}</span>
             )}
           </p>
-          <p className="text-sm text-ink-soft">{timeAgo(post.created_at)}</p>
+          <p className="text-sm text-ink-soft">{timeAgo(post.created_at)}{edited && ' · editado'}</p>
         </div>
         {post.kind === 'review' && <Badge tone="bronze">Reseña</Badge>}
+        {isAuthor && !editing && (
+          <button type="button" aria-label="Editar publicación" onClick={() => setEditing(true)} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-sunken hover:text-ink">
+            <Pencil className="size-4" aria-hidden />
+          </button>
+        )}
         {canDelete && (
           <button type="button" aria-label="Eliminar publicación" onClick={() => setConfirm(true)} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-danger-soft hover:text-danger">
             <Trash2 className="size-4" aria-hidden />
@@ -63,6 +72,10 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
         </div>
       )}
 
+      {editing ? (
+        <EditPostForm post={post} onDone={() => setEditing(false)} />
+      ) : (
+        <>
       {showText ? (
         <p className="whitespace-pre-line break-words text-[0.98rem] leading-relaxed">{post.body}</p>
       ) : (
@@ -73,6 +86,9 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
         >
           <EyeOff className="size-4 shrink-0" aria-hidden /> <span>{spoiler.hidden ? spoiler.reason : ''} · toca para ver</span>
         </button>
+      )}
+
+        </>
       )}
 
       <footer className="flex items-center gap-2">

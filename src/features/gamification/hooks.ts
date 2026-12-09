@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createChallenge, deleteChallenge, fetchBadges, fetchChallengeProgress, fetchChallenges, fetchMyChallengeIds,
-  fetchProgressDays, fetchStamps, setParticipation, type NewChallenge,
+  fetchMonthLogs, fetchProgressDays, fetchStamps, setParticipation, type NewChallenge,
 } from './api'
 
 export const useBadges = (userId: string | undefined) =>
@@ -39,3 +39,6 @@ export function useParticipation(userId: string, challengeId: string) {
     },
   })
 }
+
+export const useMonthLogs = (userId: string, year: number, month: number) =>
+  useQuery({ queryKey: ['month-logs', userId, year, month], queryFn: () => fetchMonthLogs(userId, year, month) })

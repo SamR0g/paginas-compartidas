@@ -4,7 +4,7 @@ import type { Post, PostCategory, PostComment, PostKind } from '@/types'
 export const PAGE_SIZE = 15
 
 const POST_SELECT =
-  'id, author_id, book_id, kind, body, rating, has_spoiler, category, spoiler_page, created_at, ' +
+  'id, author_id, book_id, kind, body, rating, has_spoiler, category, spoiler_page, created_at, updated_at, ' +
   'author:profiles!author_id(id, full_name, username, avatar_path), book:books!book_id(id, title, cover_url), ' +
   'likes:post_likes(count), comments:post_comments(count)'
 
@@ -88,5 +88,19 @@ export async function addComment(postId: string, authorId: string, body: string)
 
 export async function deleteComment(id: string): Promise<void> {
   const { error } = await supabase.from('post_comments').delete().eq('id', id)
+  if (error) throw error
+}
+
+export interface PostEdit {
+  body: string
+  rating: number | null
+  has_spoiler: boolean
+  category: PostCategory
+  spoiler_page: number | null
+}
+
+/** Solo el autor puede editar (lo exige la base de datos). El libro y el tipo no cambian. */
+export async function updatePost(id: string, edit: PostEdit): Promise<void> {
+  const { error } = await supabase.from('posts').update(edit).eq('id', id)
   if (error) throw error
 }

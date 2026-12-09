@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, Pin, Plus, Vote } from 'lucide-react'
+import { ArrowRight, CalendarDays, Flame, Pin, Plus, Stamp, Vote } from 'lucide-react'
 import { useAuth } from '@/app/providers/AuthProvider'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
@@ -9,7 +9,9 @@ import { useFeed } from '@/features/community/hooks'
 import { summarizeShelf } from '@/features/dashboard/summary'
 import { useAnnouncements, useMeetings, usePolls, useReadingNow } from '@/features/club/hooks'
 import { pollState, splitMeetings } from '@/features/club/logic'
-import { useChallenges } from '@/features/gamification/hooks'
+import { BADGES } from '@/features/gamification/badges'
+import { useBadges, useChallenges, useProgressDays } from '@/features/gamification/hooks'
+import { currentStreak } from '@/features/gamification/logic'
 import { challengeStatus } from '@/features/gamification/logic'
 import { BookCover } from '@/features/library/components/BookCover'
 import { ProgressBar } from '@/features/library/components/ProgressBar'
@@ -45,6 +47,8 @@ export function HomePage() {
   const challenges = useChallenges()
   const readingNow = useReadingNow()
   const feed = useFeed(userId)
+  const badges = useBadges(userId)
+  const days = useProgressDays(userId)
   if (!profile) return null
 
   const hour = Number(new Intl.DateTimeFormat('es-MX', { hour: 'numeric', hour12: false, timeZone: 'America/Mexico_City' }).format(new Date())) % 24
@@ -54,6 +58,8 @@ export function HomePage() {
   const openPolls = (polls.data ?? []).filter((p) => pollState(p) === 'open')
   const activeChallenges = (challenges.data ?? []).filter((c) => challengeStatus(c, today) === 'active')
   const recent = (feed.data?.pages[0] ?? []).slice(0, 3)
+  const streak = currentStreak(days.data ?? [], today)
+  const earnedCount = badges.data?.length ?? 0
   const isStaff = profile.role === 'admin' || profile.role === 'moderator'
 
   return (
@@ -90,6 +96,22 @@ export function HomePage() {
           </ul>
         </Section>
       )}
+
+      <Link
+        to="/pasaporte"
+        className="group flex items-center gap-4 rounded-card border border-bronze/40 bg-bronze-soft p-5 shadow-soft transition hover:shadow-lift"
+      >
+        <span className="grid size-14 shrink-0 place-items-center rounded-full bg-bronze text-forest-ink">
+          <Stamp className="size-7" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-serif text-xl">Mi pasaporte de lectura</span>
+          <span className="block text-sm text-ink-soft">
+            {earnedCount} de {BADGES.length} insignias · <Flame className="mb-0.5 inline size-3.5 text-bronze" aria-hidden /> racha de {streak} {streak === 1 ? 'día' : 'días'} · calendario y sellos
+          </span>
+        </span>
+        <ArrowRight className="size-5 shrink-0 text-bronze transition group-hover:translate-x-1" aria-hidden />
+      </Link>
 
       <Section title="Mi lectura" to="/libros">
         {shelf.isLoading ? (

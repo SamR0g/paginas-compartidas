@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import { PAGE_SIZE, addComment, createPost, deleteComment, deletePost, fetchComments, fetchFeed, setLike, type NewPost } from './api'
+import { PAGE_SIZE, addComment, createPost, deleteComment, deletePost, fetchComments, fetchFeed, setLike, updatePost, type NewPost, type PostEdit } from './api'
 import type { Post, PostCategory } from '@/types'
 
 export const communityKeys = {
@@ -74,4 +74,9 @@ export function useDeleteComment(postId: string) {
       void qc.invalidateQueries({ queryKey: ['feed'] })
     },
   })
+}
+
+export function useUpdatePost(postId: string) {
+  const qc = useQueryClient()
+  return useMutation({ mutationFn: (edit: PostEdit) => updatePost(postId, edit), onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }) })
 }

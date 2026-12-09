@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { LogOut, Pencil } from 'lucide-react'
@@ -80,7 +81,12 @@ export function ProfilePage() {
           <ProfileForm profile={profile} onSaved={() => setEditing(false)} onCancel={() => setEditing(false)} />
         </Card>
       ) : (
+        <div className="space-y-4">
         <ProfileSummary profile={profile} />
+        <Link to="/pasaporte" className="inline-flex min-h-11 items-center text-sm font-medium text-forest underline underline-offset-4">
+          Ver mi pasaporte de lectura, insignias y calendario →
+        </Link>
+        </div>
       )}
 
       <Card className="space-y-4">

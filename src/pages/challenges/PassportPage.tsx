@@ -3,8 +3,10 @@ import { useAuth } from '@/app/providers/AuthProvider'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/States'
 import { Spinner } from '@/components/ui/Spinner'
+import { ReadingCalendar } from '@/features/gamification/components/ReadingCalendar'
 import { BadgeGrid } from '@/features/gamification/components/BadgeGrid'
 import { useBadges, useProgressDays, useStamps } from '@/features/gamification/hooks'
+import { BADGES } from '@/features/gamification/badges'
 import { currentStreak } from '@/features/gamification/logic'
 import { BookCover } from '@/features/library/components/BookCover'
 import { formatDateOnly, todayISO } from '@/utils/format'
@@ -45,6 +47,11 @@ export function PassportPage() {
         <Stat value={streak} label={streak === 1 ? 'día de racha' : 'días de racha'} />
       </div>
 
+      <Card className="space-y-4">
+        <h2 className="text-2xl">Calendario de lectura</h2>
+        <ReadingCalendar userId={profile.id} stamps={list} streak={streak} />
+      </Card>
+
       <section aria-labelledby="sellos" className="space-y-4">
         <h2 id="sellos" className="text-2xl">Sellos</h2>
         {stamps.isLoading ? (
@@ -66,7 +73,10 @@ export function PassportPage() {
       </section>
 
       <Card className="space-y-4">
-        <h2 className="text-2xl">Insignias</h2>
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-2xl">Insignias</h2>
+          <p className="text-sm text-ink-soft">{earned.size} de {BADGES.length}</p>
+        </div>
         <BadgeGrid earned={earned} />
       </Card>
     </div>
