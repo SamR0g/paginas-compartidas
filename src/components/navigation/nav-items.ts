@@ -4,6 +4,8 @@ import type { UserRole } from '@/types'
 export interface NavItem {
   to: string
   label: string
+  /** Etiqueta corta para la barra inferior del celular. */
+  short?: string
   icon: LucideIcon
   end?: boolean
   /** Otras rutas que también marcan este elemento como activo. */
@@ -20,9 +22,9 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Inicio', icon: Home, end: true },
   { to: '/libros', label: 'Biblioteca', icon: BookOpen, also: ['/ruleta'] },
   { to: '/comunidad', label: 'Comunidad', icon: MessagesSquare },
-  { to: '/reuniones', label: 'Club', icon: CalendarDays, also: ['/votaciones', '/retos', '/pasaporte', '/estadisticas', '/anio', '/especiales', '/ciegas', '/premios', '/capsulas'] },
+  { to: '/reuniones', label: 'Club', icon: CalendarDays, also: ['/votaciones', '/retos', '/pasaporte', '/estadisticas', '/anio', '/especiales', '/ciegas', '/capsulas'] },
   { to: '/perfil', label: 'Perfil', icon: User },
-  { to: '/admin', label: 'Administración', icon: Shield, roles: ['admin'] },
+  { to: '/admin', label: 'Administración', short: 'Admin', icon: Shield, roles: ['admin'] },
 ]
 
 export function navItemsFor(role: UserRole): NavItem[] {

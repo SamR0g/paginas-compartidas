@@ -40,7 +40,6 @@ const routes: RouteObject[] = [
               { path: 'pasaporte', lazy: page(() => import('@/pages/challenges/PassportPage'), 'PassportPage') },
               { path: 'especiales', lazy: page(() => import('@/pages/club/SpecialsPage'), 'SpecialsPage') },
               { path: 'capsulas', lazy: page(() => import('@/pages/club/CapsulesPage'), 'CapsulesPage') },
-              { path: 'premios', lazy: page(() => import('@/pages/club/AwardsPage'), 'AwardsPage') },
               { path: 'ciegas', lazy: page(() => import('@/pages/club/BlindReadsPage'), 'BlindReadsPage') },
               { path: 'estadisticas', lazy: page(() => import('@/pages/stats/StatsPage'), 'StatsPage') },
               { path: 'anio', lazy: page(() => import('@/pages/stats/YearPage'), 'YearPage') },

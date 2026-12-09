@@ -90,26 +90,24 @@ export function AppLayout() {
         aria-label="Principal"
         className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur lg:hidden"
       >
-        <ul className="mx-auto flex max-w-md items-stretch justify-around">
+        <ul className="mx-auto flex max-w-lg items-stretch justify-between gap-1 px-2 pt-1.5">
           {items.map((item) => {
-            const { to, label, icon: Icon, end } = item
+            const { to, label, short, icon: Icon, end } = item
             const active = isItemActive(item, location.pathname)
             return (
-            <li key={to} className="flex-1">
-              <NavLink
-                to={to}
-                end={end}
-                className={() =>
-                  cn(
-                    'flex min-h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-medium transition',
-                    active ? 'text-forest' : 'text-ink-soft',
-                  )
-                }
-              >
-                <Icon className="size-6" aria-hidden />
-                {label}
-              </NavLink>
-            </li>
+              <li key={to} className="min-w-0 flex-1">
+                <NavLink
+                  to={to}
+                  end={end}
+                  aria-label={label}
+                  className="flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[0.72rem] font-medium leading-none transition active:scale-95"
+                >
+                  <span className={cn('grid h-8 w-14 place-items-center rounded-full transition-colors', active ? 'bg-forest-soft text-forest' : 'text-ink-soft')}>
+                    <Icon className="size-[1.4rem]" aria-hidden />
+                  </span>
+                  <span className={cn('max-w-full truncate', active ? 'text-forest' : 'text-ink-soft')}>{short ?? label}</span>
+                </NavLink>
+              </li>
             )
           })}
         </ul>
