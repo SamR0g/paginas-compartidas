@@ -78,7 +78,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-12">
+        <main className={cn('mx-auto w-full px-4 py-8 sm:px-8 lg:py-12', location.pathname === '/' ? 'max-w-6xl' : 'max-w-4xl')}>
           <motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
             <Outlet />
           </motion.div>

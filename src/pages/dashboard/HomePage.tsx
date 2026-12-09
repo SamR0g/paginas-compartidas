@@ -81,6 +81,8 @@ export function HomePage() {
         </div>
       </header>
 
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="min-w-0 space-y-10">
       {(announcements.data?.length ?? 0) > 0 && (
         <Section title="Anuncios">
           <ul className="space-y-3">
@@ -97,30 +99,6 @@ export function HomePage() {
         </Section>
       )}
 
-      <Link
-        to="/pasaporte"
-        className="group flex items-center gap-4 rounded-card border border-bronze/40 bg-bronze-soft p-5 shadow-soft transition hover:shadow-lift"
-      >
-        <span className="grid size-14 shrink-0 place-items-center rounded-full bg-bronze text-forest-ink">
-          <Stamp className="size-7" aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-serif text-xl">Mi pasaporte de lectura</span>
-          <span className="block text-sm text-ink-soft">
-            {earnedCount} de {BADGES.length} insignias · <Flame className="mb-0.5 inline size-3.5 text-bronze" aria-hidden /> racha de {streak} {streak === 1 ? 'día' : 'días'} · calendario y sellos
-          </span>
-        </span>
-        <ArrowRight className="size-5 shrink-0 text-bronze transition group-hover:translate-x-1" aria-hidden />
-      </Link>
-
-      <Link to="/estadisticas" className="flex items-center justify-between rounded-card border border-line bg-surface p-4 shadow-soft transition hover:shadow-lift">
-        <span>
-          <span className="block font-serif text-lg">El club en números</span>
-          <span className="block text-sm text-ink-soft">Estadísticas y «Nuestro año entre páginas»</span>
-        </span>
-        <ArrowRight className="size-5 text-bronze" aria-hidden />
-      </Link>
-
       <Section title="Mi lectura" to="/libros">
         {shelf.isLoading ? (
           <Spinner />
@@ -134,8 +112,8 @@ export function HomePage() {
             {summary.reading.length === 0 ? (
               <p className="text-sm text-ink-soft">No estás leyendo nada ahora. <Link to="/libros" className="text-forest underline underline-offset-4">Elige un libro del catálogo</Link>.</p>
             ) : (
-              <ul className="space-y-3">
-                {summary.reading.slice(0, 3).map((e) => {
+              <ul className="grid gap-3 md:grid-cols-2">
+                {summary.reading.slice(0, 4).map((e) => {
                   const percent = progressPercent(e.current_page, e.book.page_count)
                   return (
                     <li key={e.book_id}>
@@ -162,7 +140,45 @@ export function HomePage() {
         )}
       </Section>
 
-      <div className="grid gap-8 md:grid-cols-2">
+      <Section title="Actividad reciente" to="/comunidad">
+        {feed.isLoading ? <Spinner /> : recent.length === 0 ? (
+          <p className="text-sm text-ink-soft">Aún no hay publicaciones. <Link to="/comunidad" className="text-forest underline underline-offset-4">Escribe la primera</Link>.</p>
+        ) : (
+          <div className="space-y-4">
+            {recent.map((post) => (
+              <PostCard key={post.id} post={post} userId={profile.id} isStaff={isStaff} mine={post.book_id ? (() => { const e = shelf.data?.find((x) => x.book_id === post.book_id); return e ? { status: e.status, current_page: e.current_page } : undefined })() : undefined} />
+            ))}
+          </div>
+        )}
+      </Section>
+
+        </div>
+
+        <aside className="min-w-0 space-y-8 lg:sticky lg:top-8 lg:self-start">
+      <Link
+        to="/pasaporte"
+        className="group flex items-center gap-4 rounded-card border border-bronze/40 bg-bronze-soft p-5 shadow-soft transition hover:shadow-lift"
+      >
+        <span className="grid size-14 shrink-0 place-items-center rounded-full bg-bronze text-forest-ink">
+          <Stamp className="size-7" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-serif text-xl">Mi pasaporte de lectura</span>
+          <span className="block text-sm text-ink-soft">
+            {earnedCount} de {BADGES.length} insignias · <Flame className="mb-0.5 inline size-3.5 text-bronze" aria-hidden /> racha de {streak} {streak === 1 ? 'día' : 'días'} · calendario y sellos
+          </span>
+        </span>
+        <ArrowRight className="size-5 shrink-0 text-bronze transition group-hover:translate-x-1" aria-hidden />
+      </Link>
+
+      <Link to="/estadisticas" className="flex items-center justify-between rounded-card border border-line bg-surface p-4 shadow-soft transition hover:shadow-lift">
+        <span>
+          <span className="block font-serif text-lg">El club en números</span>
+          <span className="block text-sm text-ink-soft">Estadísticas y «Nuestro año entre páginas»</span>
+        </span>
+        <ArrowRight className="size-5 text-bronze" aria-hidden />
+      </Link>
+
         <Section title="Próxima reunión" to="/reuniones">
           {meetings.isLoading ? <Spinner /> : next ? (
             <Link to="/reuniones" className="flex gap-3 rounded-card border border-line bg-surface p-4 shadow-soft transition hover:shadow-lift">
@@ -225,20 +241,6 @@ export function HomePage() {
             </ul>
           )}
         </Section>
-      </div>
-
-      <Section title="Actividad reciente" to="/comunidad">
-        {feed.isLoading ? <Spinner /> : recent.length === 0 ? (
-          <p className="text-sm text-ink-soft">Aún no hay publicaciones. <Link to="/comunidad" className="text-forest underline underline-offset-4">Escribe la primera</Link>.</p>
-        ) : (
-          <div className="space-y-4">
-            {recent.map((post) => (
-              <PostCard key={post.id} post={post} userId={profile.id} isStaff={isStaff} mine={post.book_id ? (() => { const e = shelf.data?.find((x) => x.book_id === post.book_id); return e ? { status: e.status, current_page: e.current_page } : undefined })() : undefined} />
-            ))}
-          </div>
-        )}
-      </Section>
-
       {profile.role === 'admin' && (
         <Link to="/admin/invitaciones" className="group flex min-h-14 items-center justify-between rounded-card border border-line bg-surface px-6 shadow-soft transition hover:shadow-lift">
           <span>
@@ -248,6 +250,8 @@ export function HomePage() {
           <ArrowRight className="size-5 text-bronze transition group-hover:translate-x-1" aria-hidden />
         </Link>
       )}
+        </aside>
+      </div>
     </div>
   )
 }
