@@ -19,8 +19,8 @@ export function BrandLogo({ className, priority = false }: { className?: string;
     <img
       src="/logo.png"
       alt="Páginas Compartidas · Club de lectura"
-      width={384}
-      height={511}
+      width={400}
+      height={522}
       decoding="async"
       fetchPriority={priority ? 'high' : undefined}
       className={cn('h-auto w-48 rounded-3xl shadow-lift', className)}
