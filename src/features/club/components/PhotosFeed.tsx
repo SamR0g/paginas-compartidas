@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Trash2, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { DownloadImageButton } from '@/components/ui/DownloadImageButton'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Spinner } from '@/components/ui/Spinner'
 import { formatDateTime, timeAgo } from '@/utils/format'
@@ -50,6 +51,7 @@ export function PhotosFeed({ userId, isStaff }: { userId: string; isStaff: boole
             Subida por {open.photo.uploader?.full_name ?? 'un integrante'} {timeAgo(open.photo.created_at)}
           </p>
           <div className="absolute right-4 top-4 flex gap-2">
+            <DownloadImageButton url={open.url} name="foto-reunion" />
             {(open.photo.uploaded_by === userId || isStaff) && (
               <button type="button" aria-label="Eliminar foto" disabled={remove.isPending} onClick={(e) => { e.stopPropagation(); remove.mutate(open.photo, { onSuccess: () => setOpen(null) }) }} className="grid size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-danger">
                 <Trash2 className="size-5" aria-hidden />

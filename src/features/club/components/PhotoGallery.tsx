@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Camera, Trash2, X } from 'lucide-react'
+import { DownloadImageButton } from '@/components/ui/DownloadImageButton'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { ImageError } from '@/utils/image'
@@ -57,6 +58,7 @@ export function PhotoGallery({ meetingId, userId, canManage, photos }: { meeting
         <div className="fixed inset-0 z-[150] grid place-items-center bg-black/85 p-4" role="dialog" aria-modal="true" onClick={() => setOpen(null)}>
           <img src={open.url} alt="Foto de la reunión" className="max-h-[85vh] max-w-full rounded-lg object-contain" onClick={(e) => e.stopPropagation()} />
           <div className="absolute right-4 top-4 flex gap-2">
+            <DownloadImageButton url={open.url} name="foto-reunion" />
             {open.photo && (open.photo.uploaded_by === userId || canManage) && (
               <button
                 type="button"

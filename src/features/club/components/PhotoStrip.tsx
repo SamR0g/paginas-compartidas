@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { DownloadImageButton } from '@/components/ui/DownloadImageButton'
 import { useMeetingPhotos, usePhotoUrl } from '../hooks'
 import type { MeetingPhoto } from '../api'
 
@@ -30,9 +31,12 @@ export function PhotoStrip({ meetingId, authorId }: { meetingId: string; authorI
       {open && (
         <div className="fixed inset-0 z-[150] grid place-items-center bg-black/85 p-4" role="dialog" aria-modal="true" onClick={() => setOpen(null)}>
           <img src={open} alt="Foto de la reunión" className="max-h-[85vh] max-w-full rounded-lg object-contain" onClick={(e) => e.stopPropagation()} />
-          <button type="button" aria-label="Cerrar" onClick={() => setOpen(null)} className="absolute right-4 top-4 grid size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25">
-            <X className="size-5" aria-hidden />
-          </button>
+          <div className="absolute right-4 top-4 flex gap-2">
+            <DownloadImageButton url={open} name="foto-reunion" />
+            <button type="button" aria-label="Cerrar" onClick={() => setOpen(null)} className="grid size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25">
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
         </div>
       )}
     </>
