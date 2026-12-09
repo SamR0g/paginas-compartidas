@@ -88,7 +88,7 @@ export async function setAttendance(meetingId: string, userId: string, status: A
 
 // ---------------------------------------------------------------- votaciones
 const POLL_SELECT =
-  'id, title, description, starts_at, closes_at, created_at, options:poll_options(id, poll_id, label, book_id, position, book:books!book_id(id, title, cover_url))'
+  'id, title, description, starts_at, closes_at, created_at, is_award, options:poll_options(id, poll_id, label, book_id, position, book:books!book_id(id, title, cover_url))'
 
 export async function fetchPolls(): Promise<Poll[]> {
   const { data, error } = await supabase.from('polls').select(POLL_SELECT).order('closes_at', { ascending: false }).limit(40)
@@ -100,13 +100,14 @@ export interface NewPoll {
   title: string
   description: string | null
   closes_at: string
+  is_award?: boolean
   options: { label: string; book_id: string | null }[]
 }
 
 export async function createPoll(userId: string, poll: NewPoll): Promise<void> {
   const { data, error } = await supabase
     .from('polls')
-    .insert({ title: poll.title, description: poll.description, closes_at: poll.closes_at, created_by: userId })
+    .insert({ title: poll.title, description: poll.description, closes_at: poll.closes_at, is_award: poll.is_award ?? false, created_by: userId })
     .select('id')
     .single()
   if (error) throw error

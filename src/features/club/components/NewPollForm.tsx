@@ -9,7 +9,7 @@ import { localInputToISO } from '../logic'
 
 interface Draft { label: string; book_id: string }
 
-export function NewPollForm({ userId }: { userId: string }) {
+export function NewPollForm({ userId, award = false }: { userId: string; award?: boolean }) {
   const create = useCreatePoll(userId)
   const catalog = useCatalog('')
   const [title, setTitle] = useState('')
@@ -30,14 +30,15 @@ export function NewPollForm({ userId }: { userId: string }) {
             title: title.trim(),
             description: description.trim() || null,
             closes_at: localInputToISO(closes),
+            is_award: award,
             options: filled.map((o) => ({ label: o.label.trim(), book_id: o.book_id || null })),
           },
           { onSuccess: () => { setTitle(''); setDescription(''); setCloses(''); setOptions([{ label: '', book_id: '' }, { label: '', book_id: '' }]) } },
         )
       }}
     >
-      <h2 className="text-xl">Crear una votación</h2>
-      <TextField label="Pregunta" required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ej. ¿Cuál será nuestra próxima lectura?" />
+      <h2 className="text-xl">{award ? 'Crear un premio literario' : 'Crear una votación'}</h2>
+      <TextField label={award ? 'Nombre del premio' : 'Pregunta'} required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={award ? 'Ej. Libro del año 2026' : 'Ej. ¿Cuál será nuestra próxima lectura?'} />
       <TextAreaField label="Descripción (opcional)" rows={2} maxLength={500} value={description} onChange={(e) => setDescription(e.target.value)} />
       <TextField label="Cierra el" type="datetime-local" required value={closes} onChange={(e) => setCloses(e.target.value)} hint="Hora de Guadalajara. Se cierra sola a esa hora." />
 
@@ -81,7 +82,7 @@ export function NewPollForm({ userId }: { userId: string }) {
 
       {create.isError && <Alert tone="error">No se pudo crear la votación. Revisa que cierre en el futuro.</Alert>}
       <Button type="submit" loading={create.isPending} disabled={!title.trim() || !closes || filled.length < 2}>
-        Crear votación
+        {award ? 'Crear premio' : 'Crear votación'}
       </Button>
     </form>
   )

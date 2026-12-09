@@ -1,4 +1,4 @@
-import { BarChart3, Dices, EyeOff, Sparkles, type LucideIcon } from 'lucide-react'
+import { BarChart3, Dices, EyeOff, Sparkles, Trophy, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ActivityTabs } from '@/features/club/components/ActivityTabs'
 import { todayISO } from '@/utils/format'
@@ -7,6 +7,7 @@ const items = (year: string): { to: string; title: string; text: string; icon: L
   { to: '/estadisticas', title: 'El club en números', text: 'Estadísticas, géneros, autores y más.', icon: BarChart3 },
   { to: `/anio?y=${year}`, title: 'Nuestro año entre páginas', text: 'El resumen del año, diapositiva a diapositiva.', icon: Sparkles },
   { to: '/ciegas', title: 'Lectura a ciegas', text: 'Un libro secreto que se revela en su fecha.', icon: EyeOff },
+  { to: '/premios', title: 'Premios literarios', text: 'El club vota y corona a sus favoritos.', icon: Trophy },
   { to: '/ruleta', title: 'Ruleta de lectura', text: 'Deja que la suerte elija tu próximo libro.', icon: Dices },
 ]
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Trash2 } from 'lucide-react'
+import { Check, Trash2, Trophy } from 'lucide-react'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -27,7 +27,7 @@ export function PollCard({ poll, userId, myVote, canManage }: { poll: Poll; user
     <article className="space-y-4 rounded-card border border-line bg-surface p-5 shadow-soft">
       <header className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="text-xl">{poll.title}</h3>
+          <h3 className="flex items-center gap-2 text-xl">{poll.is_award && <Trophy className="size-5 shrink-0 text-bronze" aria-label="Premio literario" />}{poll.title}</h3>
           <p className="text-sm text-ink-soft">
             {state === 'closed' ? 'Cerró' : 'Cierra'} el {formatDateTime(poll.closes_at)}
           </p>

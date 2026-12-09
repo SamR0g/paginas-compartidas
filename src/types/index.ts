@@ -188,5 +188,6 @@ export interface Poll {
   starts_at: string
   closes_at: string
   created_at: string
+  is_award: boolean
   options: PollOption[]
 }

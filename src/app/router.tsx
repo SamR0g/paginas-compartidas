@@ -39,6 +39,7 @@ const routes: RouteObject[] = [
               { path: 'retos', lazy: page(() => import('@/pages/challenges/ChallengesPage'), 'ChallengesPage') },
               { path: 'pasaporte', lazy: page(() => import('@/pages/challenges/PassportPage'), 'PassportPage') },
               { path: 'especiales', lazy: page(() => import('@/pages/club/SpecialsPage'), 'SpecialsPage') },
+              { path: 'premios', lazy: page(() => import('@/pages/club/AwardsPage'), 'AwardsPage') },
               { path: 'ciegas', lazy: page(() => import('@/pages/club/BlindReadsPage'), 'BlindReadsPage') },
               { path: 'estadisticas', lazy: page(() => import('@/pages/stats/StatsPage'), 'StatsPage') },
               { path: 'anio', lazy: page(() => import('@/pages/stats/YearPage'), 'YearPage') },
