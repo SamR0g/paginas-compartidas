@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  castVote, createAnnouncement, createCapsule, deleteCapsule, fetchCapsules, createBlindRead, deleteBlindRead, fetchBlindReads, deleteMeetingPhoto, fetchMeetingPhotos, fetchPhotoUrl, uploadMeetingPhoto, type MeetingPhoto, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
+  castVote, createAnnouncement, fetchRecentPhotos, createCapsule, deleteCapsule, fetchCapsules, createBlindRead, deleteBlindRead, fetchBlindReads, deleteMeetingPhoto, fetchMeetingPhotos, fetchPhotoUrl, uploadMeetingPhoto, type MeetingPhoto, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
   fetchAnnouncements, fetchAttendees, fetchMeetings, fetchMyVotes, fetchPolls, fetchReadingNow, fetchResults,
   setAttendance, setMeetingCancelled, type NewMeeting, type NewPoll,
 } from './api'
@@ -98,3 +98,5 @@ export function useDeleteCapsule() {
   const done = useInvalidate('capsules')
   return useMutation({ mutationFn: (id: string) => deleteCapsule(id), onSuccess: done })
 }
+
+export const useRecentPhotos = () => useQuery({ queryKey: ['meeting-photos', 'recent'], queryFn: () => fetchRecentPhotos(), staleTime: 30_000 })

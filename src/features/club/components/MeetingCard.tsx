@@ -76,7 +76,7 @@ export function MeetingCard({ meeting, attendees, photos = [], userId, canManage
         {going.length === 0 ? 'Nadie ha confirmado todavía.' : `${past ? "Asistieron" : "Asistirán"} (${going.length}): ${going.map((a) => a.profile?.full_name ?? 'Integrante').join(', ')}`}
       </p>
 
-      {(past || photos.length > 0) && !cancelled && <PhotoGallery meetingId={meeting.id} userId={userId} canManage={canManage} photos={photos} />}
+      {(past || photos.length > 0 || new Date(meeting.starts_at).getTime() <= Date.now()) && !cancelled && <PhotoGallery meetingId={meeting.id} userId={userId} canManage={canManage} photos={photos} />}
 
       <ConfirmDialog
         open={confirm}

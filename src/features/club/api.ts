@@ -252,3 +252,19 @@ export async function deleteCapsule(id: string): Promise<void> {
   const { error } = await supabase.from('capsules').delete().eq('id', id)
   if (error) throw error
 }
+
+export interface RecentPhoto extends MeetingPhoto {
+  meeting: { title: string; starts_at: string } | null
+  uploader: { full_name: string } | null
+}
+
+/** Últimas fotos de todas las reuniones (para la Comunidad). */
+export async function fetchRecentPhotos(limit = 60): Promise<RecentPhoto[]> {
+  const { data, error } = await supabase
+    .from('meeting_photos')
+    .select('id, meeting_id, uploaded_by, path, caption, created_at, meeting:meetings!meeting_id(title, starts_at), uploader:profiles!uploaded_by(full_name)')
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return (data ?? []) as unknown as RecentPhoto[]
+}
