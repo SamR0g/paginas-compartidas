@@ -126,3 +126,11 @@ describe('groupByDay', () => {
     expect(out['2026-12-09']).toHaveLength(1)
   })
 })
+
+import { clubDay } from '@/features/club/logic'
+describe('clubDay', () => {
+  it('usa la hora del club (UTC-6)', () => {
+    expect(clubDay('2026-12-10T03:00:00+00:00')).toBe('2026-12-09')
+    expect(clubDay('2026-12-10T12:00:00Z')).toBe('2026-12-10')
+  })
+})

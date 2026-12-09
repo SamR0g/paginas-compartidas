@@ -6,11 +6,12 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useAttendance, useCancelMeeting, useDeleteMeeting } from '../hooks'
-import type { Attendee } from '../api'
+import type { Attendee, MeetingPhoto } from '../api'
+import { PhotoGallery } from './PhotoGallery'
 import { formatDateTime } from '@/utils/format'
 import type { Meeting } from '@/types'
 
-export function MeetingCard({ meeting, attendees, userId, canManage, past }: { meeting: Meeting; attendees: Attendee[]; userId: string; canManage: boolean; past: boolean }) {
+export function MeetingCard({ meeting, attendees, photos = [], userId, canManage, past }: { meeting: Meeting; attendees: Attendee[]; photos?: MeetingPhoto[]; userId: string; canManage: boolean; past: boolean }) {
   const attend = useAttendance(userId, meeting.id)
   const cancel = useCancelMeeting()
   const remove = useDeleteMeeting()
@@ -74,6 +75,8 @@ export function MeetingCard({ meeting, attendees, userId, canManage, past }: { m
       <p className="text-sm text-ink-soft">
         {going.length === 0 ? 'Nadie ha confirmado todavía.' : `${past ? "Asistieron" : "Asistirán"} (${going.length}): ${going.map((a) => a.profile?.full_name ?? 'Integrante').join(', ')}`}
       </p>
+
+      {(past || photos.length > 0) && !cancelled && <PhotoGallery meetingId={meeting.id} userId={userId} canManage={canManage} photos={photos} />}
 
       <ConfirmDialog
         open={confirm}

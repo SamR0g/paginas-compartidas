@@ -33,3 +33,8 @@ export function localInputToISO(value: string, offsetMinutes = -6 * 60): string 
   const [h, mi] = (time ?? '0:0').split(':').map(Number)
   return new Date(Date.UTC(y!, (mo ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0) - offsetMinutes * 60_000).toISOString()
 }
+
+/** Día (AAAA-MM-DD) en hora del club (UTC-6) de un instante ISO. */
+export function clubDay(iso: string, offsetMinutes = -6 * 60): string {
+  return new Date(new Date(iso).getTime() + offsetMinutes * 60_000).toISOString().slice(0, 10)
+}

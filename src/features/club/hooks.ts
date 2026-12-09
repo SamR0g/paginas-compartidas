@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  castVote, createAnnouncement, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
+  castVote, createAnnouncement, deleteMeetingPhoto, fetchMeetingPhotos, fetchPhotoUrl, uploadMeetingPhoto, type MeetingPhoto, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
   fetchAnnouncements, fetchAttendees, fetchMeetings, fetchMyVotes, fetchPolls, fetchReadingNow, fetchResults,
   setAttendance, setMeetingCancelled, type NewMeeting, type NewPoll,
 } from './api'
+import { compressCover } from '@/utils/image'
 import type { AttendanceStatus } from '@/types'
 
 export const useAnnouncements = (limit = 20) => useQuery({ queryKey: ['announcements', limit], queryFn: () => fetchAnnouncements(limit), staleTime: 30_000 })
@@ -58,4 +59,22 @@ export function useVote(userId: string, pollId: string) {
     mutationFn: (a: { optionId: string; hadVote: boolean }) => castVote(pollId, a.optionId, userId, a.hadVote),
     onSuccess: done,
   })
+}
+
+export const useMeetingPhotos = (ids: string[]) =>
+  useQuery({ queryKey: ['meeting-photos', [...ids].sort().join(',')], queryFn: () => fetchMeetingPhotos(ids), enabled: ids.length > 0 })
+export const usePhotoUrl = (path: string) =>
+  useQuery({ queryKey: ['photo-url', path], queryFn: () => fetchPhotoUrl(path), staleTime: 50 * 60_000, gcTime: 55 * 60_000 }).data
+export function useUploadPhotos(userId: string, meetingId: string) {
+  const done = useInvalidate('meeting-photos')
+  return useMutation({
+    mutationFn: async (files: File[]) => {
+      for (const file of files) await uploadMeetingPhoto(meetingId, userId, await compressCover(file, 1600, 0.82))
+    },
+    onSuccess: done,
+  })
+}
+export function useDeletePhoto() {
+  const done = useInvalidate('meeting-photos')
+  return useMutation({ mutationFn: (p: MeetingPhoto) => deleteMeetingPhoto(p), onSuccess: done })
 }

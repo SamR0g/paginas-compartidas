@@ -151,3 +151,47 @@ export async function fetchReadingNow(): Promise<{ book_id: string; title: strin
   if (error) throw error
   return (data ?? []) as { book_id: string; title: string; cover_url: string | null; readers: number }[]
 }
+
+// --- Fotos de reuniones (bucket privado: URLs firmadas) ---
+export interface MeetingPhoto {
+  id: string
+  meeting_id: string
+  uploaded_by: string
+  path: string
+  caption: string | null
+  created_at: string
+}
+
+export async function fetchMeetingPhotos(meetingIds: string[]): Promise<MeetingPhoto[]> {
+  if (meetingIds.length === 0) return []
+  const { data, error } = await supabase
+    .from('meeting_photos')
+    .select('id, meeting_id, uploaded_by, path, caption, created_at')
+    .in('meeting_id', meetingIds)
+    .order('created_at', { ascending: true })
+  if (error) throw error
+  return (data ?? []) as MeetingPhoto[]
+}
+
+export async function uploadMeetingPhoto(meetingId: string, userId: string, blob: Blob): Promise<void> {
+  const path = `${meetingId}/${crypto.randomUUID()}.webp`
+  const { error: upErr } = await supabase.storage.from('meeting-photos').upload(path, blob, { contentType: 'image/webp', upsert: false })
+  if (upErr) throw upErr
+  const { error } = await supabase.from('meeting_photos').insert({ meeting_id: meetingId, uploaded_by: userId, path })
+  if (error) {
+    await supabase.storage.from('meeting-photos').remove([path])
+    throw error
+  }
+}
+
+export async function deleteMeetingPhoto(photo: MeetingPhoto): Promise<void> {
+  const { error } = await supabase.from('meeting_photos').delete().eq('id', photo.id)
+  if (error) throw error
+  await supabase.storage.from('meeting-photos').remove([photo.path])
+}
+
+export async function fetchPhotoUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from('meeting-photos').createSignedUrl(path, 60 * 60)
+  if (error || !data) throw error ?? new Error('No se pudo firmar la foto')
+  return data.signedUrl
+}
