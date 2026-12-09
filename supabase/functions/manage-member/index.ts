@@ -1,6 +1,7 @@
 // Administración de integrantes (solo administrador):
 //   set_role       → cambia el rol
 //   set_status     → activa o desactiva una cuenta (también la bloquea en Auth)
+//   delete         → elimina la cuenta y todo lo que creó (en cascada); irreversible
 //   recovery_link  → genera un enlace de recuperación de contraseña SIN enviar correo
 //
 // Una persona administradora no puede modificarse a sí misma, así que siempre queda
@@ -37,9 +38,9 @@ Deno.serve(async (req) => {
     if (targetError) return fail(req, 500, 'internal_error')
     if (!target) return fail(req, 404, 'member_not_found', 'No se encontró a ese integrante.')
 
-    if (action === 'set_role' || action === 'set_status') {
+    if (action === 'set_role' || action === 'set_status' || action === 'delete') {
       if (memberId === caller.id) {
-        return fail(req, 400, 'cannot_modify_self', 'No puedes cambiar tu propio rol ni tu estado.')
+        return fail(req, 400, 'cannot_modify_self', 'No puedes cambiar tu propio rol ni tu estado, ni eliminarte.')
       }
     }
 
@@ -69,6 +70,16 @@ Deno.serve(async (req) => {
         if (banError) return fail(req, 500, 'internal_error')
         const { error } = await admin.from('profiles').update({ status }).eq('id', memberId)
         if (error) return fail(req, 500, 'internal_error')
+      }
+      return json(req, { ok: true })
+    }
+
+    if (action === 'delete') {
+      // Se borra el usuario de Auth; el perfil y su contenido caen en cascada (libros agregados quedan sin autor).
+      const { error } = await admin.auth.admin.deleteUser(memberId)
+      if (error) {
+        console.error('manage-member delete', error)
+        return fail(req, 500, 'internal_error', 'No se pudo eliminar la cuenta.')
       }
       return json(req, { ok: true })
     }

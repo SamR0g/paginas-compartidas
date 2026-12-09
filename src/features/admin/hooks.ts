@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createRecoveryToken, listMembers, setMemberRole, setMemberStatus } from './api'
+import { createRecoveryToken, deleteMember, listMembers, setMemberRole, setMemberStatus } from './api'
 import type { MemberStatus, UserRole } from '@/types'
 
 const KEY = ['members'] as const
@@ -20,6 +20,14 @@ export function useSetMemberStatus() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (args: { id: string; status: MemberStatus }) => setMemberStatus(args.id, args.status),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  })
+}
+
+export function useDeleteMember() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: deleteMember,
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   })
 }

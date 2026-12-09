@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KeyRound, UserCheck, UserX } from 'lucide-react'
+import { KeyRound, Trash2, UserCheck, UserX } from 'lucide-react'
 import { useAuth } from '@/app/providers/AuthProvider'
 import { Alert } from '@/components/ui/Alert'
 import { Avatar } from '@/components/ui/Avatar'
@@ -10,7 +10,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Spinner } from '@/components/ui/Spinner'
 import { ShareLinkDialog } from '@/features/admin/components/ShareLinkDialog'
-import { useMembers, useRecoveryToken, useSetMemberRole, useSetMemberStatus } from '@/features/admin/hooks'
+import { useDeleteMember, useMembers, useRecoveryToken, useSetMemberRole, useSetMemberStatus } from '@/features/admin/hooks'
 import { buildRecoveryUrl } from '@/features/invitations/status'
 import { useAvatarUrl } from '@/features/profile/hooks'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
@@ -20,6 +20,7 @@ import { formatLongDate } from '@/utils/format'
 type Pending =
   | { kind: 'role'; member: Profile; role: UserRole }
   | { kind: 'disable'; member: Profile }
+  | { kind: 'delete'; member: Profile }
 
 function MemberRow({
   member,
@@ -28,6 +29,7 @@ function MemberRow({
   onRole,
   onToggleStatus,
   onRecovery,
+  onDelete,
 }: {
   member: Profile
   isSelf: boolean
@@ -35,6 +37,7 @@ function MemberRow({
   onRole: (role: UserRole) => void
   onToggleStatus: () => void
   onRecovery: () => void
+  onDelete: () => void
 }) {
   const online = useOnlineStatus()
   const avatarUrl = useAvatarUrl(member.avatar_path)
@@ -85,6 +88,10 @@ function MemberRow({
               {disabled ? <UserCheck className="size-4" aria-hidden /> : <UserX className="size-4" aria-hidden />}
               {disabled ? 'Activar' : 'Desactivar'}
             </Button>
+            <Button variant="danger" size="sm" onClick={onDelete} disabled={busy || !online} aria-label={`Eliminar a ${member.full_name}`}>
+              <Trash2 className="size-4" aria-hidden />
+              Eliminar
+            </Button>
           </>
         )}
       </div>
@@ -97,6 +104,7 @@ export function MembersPage() {
   const members = useMembers()
   const setRole = useSetMemberRole()
   const setStatus = useSetMemberStatus()
+  const del = useDeleteMember()
   const recovery = useRecoveryToken()
 
   const [pending, setPending] = useState<Pending | null>(null)
@@ -112,6 +120,9 @@ export function MembersPage() {
       if (pending.kind === 'role') {
         await setRole.mutateAsync({ id: pending.member.id, role: pending.role })
         setMessage({ tone: 'success', text: `Ahora ${pending.member.full_name} tiene el rol de ${ROLE_LABELS[pending.role].toLowerCase()}.` })
+      } else if (pending.kind === 'delete') {
+        await del.mutateAsync(pending.member.id)
+        setMessage({ tone: 'success', text: `La cuenta de ${pending.member.full_name} fue eliminada.` })
       } else {
         await setStatus.mutateAsync({ id: pending.member.id, status: 'disabled' })
         setMessage({ tone: 'success', text: `La cuenta de ${pending.member.full_name} fue desactivada.` })
@@ -143,7 +154,7 @@ export function MembersPage() {
     }
   }
 
-  const busy = setRole.isPending || setStatus.isPending || recovery.isPending
+  const busy = setRole.isPending || setStatus.isPending || del.isPending || recovery.isPending
 
   return (
     <div className="space-y-6">
@@ -169,6 +180,7 @@ export function MembersPage() {
                 onRole={(role) => role !== member.role && setPending({ kind: 'role', member, role })}
                 onToggleStatus={() => (member.status === 'active' ? setPending({ kind: 'disable', member }) : void activate(member))}
                 onRecovery={() => void createRecovery(member)}
+                onDelete={() => setPending({ kind: 'delete', member })}
               />
             ))}
           </ul>
@@ -177,17 +189,19 @@ export function MembersPage() {
 
       <ConfirmDialog
         open={pending !== null}
-        title={pending?.kind === 'role' ? 'Cambiar rol' : 'Desactivar cuenta'}
+        title={pending?.kind === 'role' ? 'Cambiar rol' : pending?.kind === 'delete' ? 'Eliminar cuenta' : 'Desactivar cuenta'}
         description={
           pending?.kind === 'role'
             ? `${pending.member.full_name} pasará a ser ${ROLE_LABELS[pending.role].toLowerCase()}.${pending.role === 'admin' ? ' Tendrá control total de la plataforma.' : ''}`
-            : pending
-              ? `${pending.member.full_name} dejará de poder entrar y ver el contenido del club. Podrás reactivarla cuando quieras.`
+            : pending?.kind === 'delete'
+              ? `Se eliminará la cuenta de ${pending.member.full_name} junto con sus publicaciones, comentarios, estante y progreso. No se puede deshacer. Si solo quieres quitarle el acceso, usa Desactivar.`
+              : pending
+                ? `${pending.member.full_name} dejará de poder entrar y ver el contenido del club. Podrás reactivarla cuando quieras.`
               : ''
         }
-        confirmLabel={pending?.kind === 'role' ? 'Cambiar rol' : 'Desactivar'}
-        tone={pending?.kind === 'disable' || pending?.role === 'admin' ? 'danger' : 'primary'}
-        loading={setRole.isPending || setStatus.isPending}
+        confirmLabel={pending?.kind === 'role' ? 'Cambiar rol' : pending?.kind === 'delete' ? 'Eliminar para siempre' : 'Desactivar'}
+        tone={pending?.kind === 'disable' || pending?.kind === 'delete' || pending?.role === 'admin' ? 'danger' : 'primary'}
+        loading={setRole.isPending || setStatus.isPending || del.isPending}
         onConfirm={() => void confirmPending()}
         onCancel={() => setPending(null)}
       />

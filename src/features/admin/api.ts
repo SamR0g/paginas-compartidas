@@ -21,6 +21,10 @@ export async function setMemberStatus(memberId: string, status: MemberStatus): P
   await callFunction('manage-member', { action: 'set_status', member_id: memberId, status })
 }
 
+export async function deleteMember(memberId: string): Promise<void> {
+  await callFunction('manage-member', { action: 'delete', member_id: memberId })
+}
+
 /** Devuelve el token de recuperación; el enlace se arma en el cliente y se comparte a mano. */
 export async function createRecoveryToken(memberId: string): Promise<string> {
   const { token_hash } = await callFunction<{ token_hash: string }>('manage-member', {
