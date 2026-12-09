@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Check, Trash2, Trophy } from 'lucide-react'
+import { Check, Pencil, Trash2, Trophy } from 'lucide-react'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { BookCover } from '@/features/library/components/BookCover'
+import { EditPollForm } from './EditPollForm'
 import { useDeletePoll, usePollResults, useVote } from '../hooks'
 import { pollState, votePercent } from '../logic'
 import { cn } from '@/utils/cn'
@@ -18,10 +19,13 @@ export function PollCard({ poll, userId, myVote, canManage }: { poll: Poll; user
   const vote = useVote(userId, poll.id)
   const remove = useDeletePoll()
   const [confirm, setConfirm] = useState(false)
+  const [editing, setEditing] = useState(false)
   const total = Object.values(results.data ?? {}).reduce((a, b) => a + b, 0)
   // Los resultados se muestran tras votar o al cerrar, para no inclinar el voto de quien aún no decide.
   const showResults = state === 'closed' || myVote !== undefined
   const maxVotes = Math.max(0, ...Object.values(results.data ?? {}))
+
+  if (editing) return <EditPollForm poll={poll} onDone={() => setEditing(false)} />
 
   return (
     <article className="space-y-4 rounded-card border border-line bg-surface p-5 shadow-soft">
@@ -33,6 +37,11 @@ export function PollCard({ poll, userId, myVote, canManage }: { poll: Poll; user
           </p>
         </div>
         <Badge tone={state === 'open' ? 'forest' : 'neutral'}>{STATE_LABEL[state]}</Badge>
+        {canManage && (
+          <button type="button" aria-label="Editar votación" onClick={() => setEditing(true)} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-sunken">
+            <Pencil className="size-4" aria-hidden />
+          </button>
+        )}
         {canManage && (
           <button type="button" aria-label="Eliminar votación" onClick={() => setConfirm(true)} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-danger-soft hover:text-danger">
             <Trash2 className="size-4" aria-hidden />

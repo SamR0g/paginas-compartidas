@@ -110,3 +110,8 @@ export async function fetchMonthLogs(userId: string, year: number, month: number
     .map((r) => ({ ...r, day: clubDay.format(new Date(r.logged_at)) }))
     .filter((r) => r.day.startsWith(prefix))
 }
+
+export async function updateChallenge(id: string, c: NewChallenge): Promise<void> {
+  const { error } = await supabase.from('challenges').update(c).eq('id', id)
+  if (error) throw error
+}

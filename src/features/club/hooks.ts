@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  castVote, createAnnouncement, fetchRecentPhotos, createCapsule, deleteCapsule, fetchCapsules, createBlindRead, deleteBlindRead, fetchBlindReads, deleteMeetingPhoto, fetchMeetingPhotos, fetchPhotoUrl, uploadMeetingPhoto, type MeetingPhoto, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
+  castVote, createAnnouncement, updateMeeting, updateAnnouncement, updatePoll, type PollEdit, fetchRecentPhotos, createCapsule, deleteCapsule, fetchCapsules, createBlindRead, deleteBlindRead, fetchBlindReads, deleteMeetingPhoto, fetchMeetingPhotos, fetchPhotoUrl, uploadMeetingPhoto, type MeetingPhoto, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
   fetchAnnouncements, fetchAttendees, fetchMeetings, fetchMyVotes, fetchPolls, fetchReadingNow, fetchResults,
   setAttendance, setMeetingCancelled, type NewMeeting, type NewPoll,
 } from './api'
@@ -100,3 +100,16 @@ export function useDeleteCapsule() {
 }
 
 export const useRecentPhotos = () => useQuery({ queryKey: ['meeting-photos', 'recent'], queryFn: () => fetchRecentPhotos(), staleTime: 30_000 })
+
+export function useUpdateMeeting(id: string) {
+  const done = useInvalidate('meetings')
+  return useMutation({ mutationFn: (m: NewMeeting) => updateMeeting(id, m), onSuccess: done })
+}
+export function useUpdateAnnouncement(id: string) {
+  const done = useInvalidate('announcements')
+  return useMutation({ mutationFn: (a: { title: string; body: string | null; pinned: boolean }) => updateAnnouncement(id, a), onSuccess: done })
+}
+export function useUpdatePoll(id: string) {
+  const done = useInvalidate('polls', 'poll-results')
+  return useMutation({ mutationFn: (p: PollEdit) => updatePoll(id, p), onSuccess: done })
+}

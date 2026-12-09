@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  createChallenge, deleteChallenge, fetchBadges, fetchChallengeProgress, fetchChallenges, fetchMyChallengeIds,
+  createChallenge, updateChallenge, deleteChallenge, fetchBadges, fetchChallengeProgress, fetchChallenges, fetchMyChallengeIds,
   fetchMonthLogs, fetchProgressDays, fetchStamps, setParticipation, type NewChallenge,
 } from './api'
 
@@ -42,3 +42,8 @@ export function useParticipation(userId: string, challengeId: string) {
 
 export const useMonthLogs = (userId: string, year: number, month: number) =>
   useQuery({ queryKey: ['month-logs', userId, year, month], queryFn: () => fetchMonthLogs(userId, year, month) })
+
+export function useUpdateChallenge(id: string) {
+  const qc = useQueryClient()
+  return useMutation({ mutationFn: (c: NewChallenge) => updateChallenge(id, c), onSuccess: () => qc.invalidateQueries({ queryKey: ['challenges'] }) })
+}

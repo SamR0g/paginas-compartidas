@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Trash2 } from 'lucide-react'
+import { Pencil, Trash2 } from 'lucide-react'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ProgressBar } from '@/features/library/components/ProgressBar'
 import { useAvatarUrl } from '@/features/profile/hooks'
+import { NewChallengeForm } from './NewChallengeForm'
 import { useChallengeProgress, useDeleteChallenge, useParticipation } from '../hooks'
 import { challengeStatus } from '../logic'
 import type { ChallengeParticipant } from '../api'
@@ -37,6 +38,9 @@ export function ChallengeCard({ challenge, userId, joined, canManage }: { challe
   const participation = useParticipation(userId, challenge.id)
   const remove = useDeleteChallenge()
   const [confirm, setConfirm] = useState(false)
+  const [editing, setEditing] = useState(false)
+
+  if (editing) return <NewChallengeForm userId={userId} edit={challenge} onDone={() => setEditing(false)} />
 
   return (
     <article className="space-y-4 rounded-card border border-line bg-surface p-5 shadow-soft">
@@ -48,6 +52,11 @@ export function ChallengeCard({ challenge, userId, joined, canManage }: { challe
           </p>
         </div>
         <Badge tone={status === 'active' ? 'forest' : 'neutral'}>{STATUS_LABEL[status]}</Badge>
+        {canManage && (
+          <button type="button" aria-label="Editar reto" onClick={() => setEditing(true)} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-sunken">
+            <Pencil className="size-4" aria-hidden />
+          </button>
+        )}
         {canManage && (
           <button type="button" aria-label="Eliminar reto" onClick={() => setConfirm(true)} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-danger-soft hover:text-danger">
             <Trash2 className="size-4" aria-hidden />

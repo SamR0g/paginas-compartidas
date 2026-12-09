@@ -268,3 +268,35 @@ export async function fetchRecentPhotos(limit = 60): Promise<RecentPhoto[]> {
   if (error) throw error
   return (data ?? []) as unknown as RecentPhoto[]
 }
+
+// --- Edición (admin y moderadores; la base de datos lo exige con RLS) ---
+export async function updateMeeting(id: string, m: NewMeeting): Promise<void> {
+  const { error } = await supabase.from('meetings').update(m).eq('id', id)
+  if (error) throw error
+}
+
+export async function updateAnnouncement(id: string, a: { title: string; body: string | null; pinned: boolean }): Promise<void> {
+  const { error } = await supabase.from('announcements').update(a).eq('id', id)
+  if (error) throw error
+}
+
+export interface PollEdit {
+  title: string
+  description: string | null
+  closes_at: string
+  options: { id: string; label: string; book_id: string | null }[]
+}
+
+export async function updatePoll(id: string, p: PollEdit): Promise<void> {
+  const { data, error } = await supabase
+    .from('polls')
+    .update({ title: p.title, description: p.description, closes_at: p.closes_at })
+    .eq('id', id)
+    .select('id')
+  if (error) throw error
+  if (!data || data.length === 0) throw new Error('No se pudo guardar.')
+  for (const o of p.options) {
+    const { error: optError } = await supabase.from('poll_options').update({ label: o.label, book_id: o.book_id }).eq('id', o.id)
+    if (optError) throw optError
+  }
+}

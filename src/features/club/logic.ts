@@ -46,3 +46,8 @@ export function opensIn(openAt: string, now: Date = new Date()): string {
   if (days === 1) return 'mañana'
   return `en ${days} días`
 }
+
+/** ISO UTC → valor de <input type="datetime-local"> en hora del club. */
+export function isoToLocalInput(iso: string, offsetMinutes = -6 * 60): string {
+  return new Date(new Date(iso).getTime() + offsetMinutes * 60_000).toISOString().slice(0, 16)
+}

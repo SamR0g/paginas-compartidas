@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Ban, BookOpen, MapPin, Trash2 } from 'lucide-react'
+import { Ban, BookOpen, MapPin, Pencil, Trash2 } from 'lucide-react'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useAttendance, useCancelMeeting, useDeleteMeeting } from '../hooks'
 import type { Attendee, MeetingPhoto } from '../api'
 import { PhotoGallery } from './PhotoGallery'
+import { NewMeetingForm } from './NewMeetingForm'
 import { formatDateTime } from '@/utils/format'
 import type { Meeting } from '@/types'
 
@@ -16,9 +17,12 @@ export function MeetingCard({ meeting, attendees, photos = [], userId, canManage
   const cancel = useCancelMeeting()
   const remove = useDeleteMeeting()
   const [confirm, setConfirm] = useState(false)
+  const [editing, setEditing] = useState(false)
   const going = attendees.filter((a) => a.status === 'going')
   const mine = attendees.find((a) => a.user_id === userId)?.status ?? null
   const cancelled = Boolean(meeting.cancelled_at)
+
+  if (editing) return <NewMeetingForm userId={userId} edit={meeting} onDone={() => setEditing(false)} />
 
   return (
     <article className={`space-y-4 rounded-card border border-line bg-surface p-5 shadow-soft ${cancelled || past ? 'opacity-80' : ''}`}>
@@ -30,6 +34,9 @@ export function MeetingCard({ meeting, attendees, photos = [], userId, canManage
         {cancelled && <Badge tone="danger">Cancelada</Badge>}
         {canManage && (
           <div className="flex">
+            <button type="button" aria-label="Editar reunión" onClick={() => setEditing(true)} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-sunken">
+              <Pencil className="size-4" aria-hidden />
+            </button>
             {!past && (
               <button
                 type="button"
