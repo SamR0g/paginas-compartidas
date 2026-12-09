@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Search, Trash2 } from 'lucide-react'
+import { Dices, Plus, Search, Trash2 } from 'lucide-react'
 import { useAuth } from '@/app/providers/AuthProvider'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
@@ -148,12 +148,17 @@ export function LibraryPage() {
           <p className="eyebrow">Biblioteca</p>
           <h1 className="mt-2 text-4xl sm:text-5xl">Nuestros libros</h1>
         </div>
+        <div className="flex flex-wrap gap-3">
+        <Link to="/ruleta" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-5 font-medium transition hover:bg-sunken">
+          <Dices className="size-4" aria-hidden /> Ruleta
+        </Link>
         <Link
           to="/libros/nuevo"
           className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 font-medium text-forest-ink shadow-soft transition hover:brightness-110"
         >
           <Plus className="size-4" aria-hidden /> Agregar libro
         </Link>
+        </div>
       </header>
       <div role="tablist" aria-label="Secciones" className="flex gap-1 rounded-full bg-sunken p-1">
         {(

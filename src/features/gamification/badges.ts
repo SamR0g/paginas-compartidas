@@ -1,5 +1,5 @@
 import {
-  Award, BookCheck, Crown, Feather, Flame, Heart, Layers, Library, Medal, MessageSquarePlus, MessagesSquare,
+  Award, BookCheck, BookMarked, Compass, Gem, Crown, Feather, Flame, Heart, Layers, Library, Medal, MessageSquarePlus, MessagesSquare,
   Mountain, PenLine, Share2, Target, Trophy, Users, Vote, Zap, type LucideIcon,
 } from 'lucide-react'
 import type { BadgeKey } from '@/types'
@@ -36,6 +36,9 @@ export const BADGES: BadgeDefinition[] = [
   { key: 'voter', label: 'Voz y voto', description: 'Participa en una votación.', icon: Vote, rarity: 'common' },
   { key: 'challenger', label: 'Retador', description: 'Únete a un reto.', icon: Target, rarity: 'common' },
   { key: 'challenge_done', label: 'Meta cumplida', description: 'Completa la meta de un reto.', icon: Trophy, rarity: 'rare' },
+  { key: 'genre_explorer', label: 'Explorador de géneros', description: 'Termina libros de 3 géneros distintos.', icon: Compass, rarity: 'rare' },
+  { key: 'genre_devotee', label: 'Devoto del género', description: 'Termina 3 libros del mismo género.', icon: BookMarked, rarity: 'rare' },
+  { key: 'classic_reader', label: 'Lector de clásicos', description: 'Termina un libro de género Clásico.', icon: Gem, rarity: 'common' },
   { key: 'club_spirit', label: 'Espíritu del club', description: 'Asiste a 5 reuniones.', icon: Users, rarity: 'rare' },
 ]
 

@@ -29,3 +29,21 @@ describe('buildSlides', () => {
     expect(s.find((x) => x.eyebrow === 'Mes más lector')?.title).toBe('Diciembre')
   })
 })
+
+import { roulettePool, spinDelays } from '@/features/library/roulette'
+describe('ruleta', () => {
+  const book = (id: string) => ({ id, title: id }) as never
+  const entry = (book_id: string, status: string) => ({ book_id, status, book: book(book_id) }) as never
+  it('pendientes: solo los de tu lista', () => {
+    expect(roulettePool('pending', [], [entry('a', 'want_to_read'), entry('b', 'read')]).map((b) => b.id)).toEqual(['a'])
+  })
+  it('catálogo: excluye leídos y en curso', () => {
+    const cat = [book('a'), book('b'), book('c')]
+    expect(roulettePool('catalog', cat, [entry('a', 'read'), entry('b', 'reading')]).map((b) => b.id)).toEqual(['c'])
+  })
+  it('los intervalos van frenando', () => {
+    const d = spinDelays()
+    expect(d[0]).toBeLessThan(d[d.length - 1]!)
+    expect([...d].sort((x, y) => x - y)).toEqual(d)
+  })
+})

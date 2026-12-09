@@ -137,6 +137,7 @@ export type BadgeKey =
   | 'streak_3' | 'streak_7' | 'streak_30'
   | 'marathoner' | 'pages_1000'
   | 'voter' | 'challenger' | 'challenge_done' | 'club_spirit' | 'open_reader'
+  | 'genre_explorer' | 'genre_devotee' | 'classic_reader'
 
 export interface Challenge {
   id: string
