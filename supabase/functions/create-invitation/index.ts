@@ -4,7 +4,7 @@ import { fail, json, preflightOrMethodGuard, readJson } from '../_shared/http.ts
 import { generateInvitationToken, hashInvitationToken } from '../_shared/invitation-token.ts'
 import { adminClient, requireAdmin } from '../_shared/supabase.ts'
 
-const ALLOWED_ROLES = ['member', 'moderator']
+const ALLOWED_ROLES = ['member', 'moderator', 'admin']
 const MIN_DAYS = 1
 const MAX_DAYS = 60
 const MAX_USES = 200

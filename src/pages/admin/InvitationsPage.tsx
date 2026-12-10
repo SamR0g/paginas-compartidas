@@ -39,7 +39,7 @@ export function InvitationsPage() {
   const create = useCreateInvitation()
   const revoke = useRevokeInvitation()
 
-  const [role, setRole] = useState<Exclude<UserRole, 'admin'>>('member')
+  const [role, setRole] = useState<UserRole>('member')
   const [days, setDays] = useState(7)
   const [maxUses, setMaxUses] = useState(1)
   const [note, setNote] = useState('')
@@ -88,10 +88,14 @@ export function InvitationsPage() {
         <form onSubmit={onCreate} className="mt-5 grid gap-5 sm:grid-cols-2">
           <div className="space-y-1.5">
             <label htmlFor="inv-role" className="block text-sm font-medium">Rol</label>
-            <select id="inv-role" value={role} onChange={(e) => setRole(e.target.value as Exclude<UserRole, 'admin'>)} className={selectClass}>
+            <select id="inv-role" value={role} onChange={(e) => setRole(e.target.value as UserRole)} className={selectClass}>
               <option value="member">{ROLE_LABELS.member}</option>
               <option value="moderator">{ROLE_LABELS.moderator}</option>
+              <option value="admin">{ROLE_LABELS.admin}</option>
             </select>
+            {role === 'admin' && (
+              <p className="text-sm text-danger">Quien use este enlace tendrá control total del club. Usa «Una sola persona» y compártelo solo con quien confíes.</p>
+            )}
           </div>
           <div className="space-y-1.5">
             <label htmlFor="inv-days" className="block text-sm font-medium">Caduca en</label>

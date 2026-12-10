@@ -11,7 +11,7 @@ export async function listInvitations(): Promise<InvitationRow[]> {
 }
 
 export interface CreateInvitationInput {
-  role: Exclude<UserRole, 'admin'>
+  role: UserRole
   expires_in_days: number
   max_uses?: number
   note?: string
