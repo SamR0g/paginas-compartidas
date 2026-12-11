@@ -66,7 +66,7 @@ export function EditPostForm({ post, onDone }: { post: Post; onDone: () => void 
       )}
       {update.isError && <Alert tone="error">No se pudo guardar. Intenta de nuevo.</Alert>}
       <div className="flex gap-3">
-        <Button type="submit" loading={update.isPending} disabled={!body.trim()}>Guardar cambios</Button>
+        <Button type="submit" loading={update.isPending} disabled={!body.trim() && post.image_paths.length === 0}>Guardar cambios</Button>
         <Button variant="ghost" onClick={onDone}>Cancelar</Button>
       </div>
     </form>

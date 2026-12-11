@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { compressCover } from '@/utils/image'
-import { PAGE_SIZE, addComment, fetchCommentImageUrl, createPost, deleteComment, deletePost, fetchComments, fetchFeed, setLike, updatePost, type NewPost, type PostEdit } from './api'
+import { PAGE_SIZE, addComment, fetchCommentImageUrl, createPost, deleteComment, deletePost, fetchComments, fetchFeed, fetchPostImageUrls, setLike, updatePost, type NewPost, type PostEdit } from './api'
 import type { Post, PostCategory } from '@/types'
 
 export const communityKeys = {
@@ -21,14 +21,18 @@ export function useFeed(userId: string, bookId?: string, category?: PostCategory
 export function useCreatePost(userId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (post: NewPost) => createPost(userId, post),
+    mutationFn: async (post: Omit<NewPost, 'images'> & { files?: File[] }) => {
+      const { files = [], ...rest } = post
+      const images = await Promise.all(files.map((f) => compressCover(f, 1600, 0.82)))
+      return createPost(userId, { ...rest, images })
+    },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }),
   })
 }
 
 export function useDeletePost() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: (id: string) => deletePost(id), onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }) })
+  return useMutation({ mutationFn: (p: { id: string; image_paths: string[] }) => deletePost(p.id, p.image_paths), onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }) })
 }
 
 type Feed = InfiniteData<Post[], string | undefined>
@@ -84,3 +88,6 @@ export function useUpdatePost(postId: string) {
 
 export const useCommentImageUrl = (path: string | null) =>
   useQuery({ queryKey: ['comment-image', path], queryFn: () => fetchCommentImageUrl(path as string), enabled: Boolean(path), staleTime: 50 * 60_000, gcTime: 55 * 60_000 }).data
+
+export const usePostImageUrls = (paths: string[]) =>
+  useQuery({ queryKey: ['post-images', ...paths], queryFn: () => fetchPostImageUrls(paths), enabled: paths.length > 0, staleTime: 50 * 60_000, gcTime: 55 * 60_000 }).data

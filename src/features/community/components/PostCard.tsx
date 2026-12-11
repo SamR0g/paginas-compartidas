@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useAvatarUrl } from '@/features/profile/hooks'
 import { useDeletePost, useToggleLike } from '../hooks'
 import { Comments } from './Comments'
+import { PostImages } from './PostImages'
 import { EditPostForm } from './EditPostForm'
 import { spoilerState, type MyBookProgress } from '../spoilers'
 import { CATEGORY_LABELS } from '@/types'
@@ -78,7 +79,7 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
       ) : (
         <>
       {showText ? (
-        <p className="whitespace-pre-line break-words text-[0.98rem] leading-relaxed">{post.body}</p>
+        post.body.trim() && <p className="whitespace-pre-line break-words text-[0.98rem] leading-relaxed">{post.body}</p>
       ) : (
         <button
           type="button"
@@ -91,6 +92,7 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
 
         </>
       )}
+      {showText && post.image_paths.length > 0 && <PostImages paths={post.image_paths} />}
       {post.meeting_id && <PhotoStrip meetingId={post.meeting_id} authorId={post.author_id} />}
 
       <footer className="flex items-center gap-2">
@@ -123,7 +125,7 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
         tone="danger"
         loading={remove.isPending}
         onCancel={() => setConfirm(false)}
-        onConfirm={() => remove.mutate(post.id, { onSettled: () => setConfirm(false) })}
+        onConfirm={() => remove.mutate({ id: post.id, image_paths: post.image_paths }, { onSettled: () => setConfirm(false) })}
       />
     </article>
   )

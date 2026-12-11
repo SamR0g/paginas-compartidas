@@ -97,6 +97,7 @@ export interface Post {
   category: PostCategory
   spoiler_page: number | null
   meeting_id: string | null
+  image_paths: string[]
   created_at: string
   updated_at: string
   author: Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_path'> | null

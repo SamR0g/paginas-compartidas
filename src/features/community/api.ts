@@ -4,7 +4,7 @@ import type { Post, PostCategory, PostComment, PostKind } from '@/types'
 export const PAGE_SIZE = 15
 
 const POST_SELECT =
-  'id, author_id, book_id, kind, body, rating, has_spoiler, category, spoiler_page, meeting_id, created_at, updated_at, ' +
+  'id, author_id, book_id, kind, body, rating, has_spoiler, category, spoiler_page, meeting_id, image_paths, created_at, updated_at, ' +
   'author:profiles!author_id(id, full_name, username, avatar_path), book:books!book_id(id, title, cover_url), ' +
   'likes:post_likes(count), comments:post_comments(count)'
 
@@ -47,16 +47,39 @@ export interface NewPost {
   has_spoiler: boolean
   category: PostCategory
   spoiler_page: number | null
+  /** Fotos ya comprimidas (hasta 4). */
+  images?: Blob[]
 }
 
-export async function createPost(authorId: string, post: NewPost): Promise<void> {
-  const { error } = await supabase.from('posts').insert({ ...post, author_id: authorId })
-  if (error) throw error
+const POST_IMAGES = 'post-images'
+
+export async function createPost(authorId: string, { images = [], ...post }: NewPost): Promise<void> {
+  const uploaded: string[] = []
+  try {
+    for (const img of images) {
+      const path = `${authorId}/${crypto.randomUUID()}.webp`
+      const { error: upErr } = await supabase.storage.from(POST_IMAGES).upload(path, img, { contentType: 'image/webp', upsert: false })
+      if (upErr) throw upErr
+      uploaded.push(path)
+    }
+    const { error } = await supabase.from('posts').insert({ ...post, image_paths: uploaded, author_id: authorId })
+    if (error) throw error
+  } catch (err) {
+    if (uploaded.length) await supabase.storage.from(POST_IMAGES).remove(uploaded)
+    throw err
+  }
 }
 
-export async function deletePost(id: string): Promise<void> {
+export async function deletePost(id: string, imagePaths: string[] = []): Promise<void> {
   const { error } = await supabase.from('posts').delete().eq('id', id)
   if (error) throw error
+  if (imagePaths.length) await supabase.storage.from(POST_IMAGES).remove(imagePaths)
+}
+
+export async function fetchPostImageUrls(paths: string[]): Promise<string[]> {
+  const { data, error } = await supabase.storage.from(POST_IMAGES).createSignedUrls(paths, 60 * 60)
+  if (error || !data) throw error ?? new Error('No se pudieron firmar las imágenes')
+  return data.map((d) => d.signedUrl ?? '')
 }
 
 export async function setLike(postId: string, userId: string, like: boolean): Promise<void> {

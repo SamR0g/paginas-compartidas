@@ -1,11 +1,12 @@
-import { useState } from 'react'
-import { Star, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ImagePlus, Star, X } from 'lucide-react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { TextAreaField, TextField } from '@/components/ui/Field'
 import { useCatalog } from '@/features/library/hooks'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { useCreatePost } from '../hooks'
+import { ImageError } from '@/utils/image'
 import { cn } from '@/utils/cn'
 import { CATEGORY_LABELS, type Book, type PostCategory } from '@/types'
 
@@ -57,10 +58,14 @@ export function Composer({ userId, fixedBook }: { userId: string; fixedBook?: Pi
   const [spoiler, setSpoiler] = useState(false)
   const [category, setCategory] = useState<PostCategory>('general')
   const [upTo, setUpTo] = useState('')
+  const [files, setFiles] = useState<File[]>([])
+  const picker = useRef<HTMLInputElement>(null)
+  const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files])
+  useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews])
 
   const effectiveBook = fixedBook ?? book
   const isReview = review && Boolean(effectiveBook)
-  const canSend = body.trim().length > 0 && online
+  const canSend = (body.trim().length > 0 || files.length > 0) && online
 
   return (
     <form
@@ -76,6 +81,7 @@ export function Composer({ userId, fixedBook }: { userId: string; fixedBook?: Pi
             has_spoiler: spoiler,
             category: effectiveBook ? category : 'general',
             spoiler_page: effectiveBook && upTo ? Number.parseInt(upTo, 10) : null,
+            files,
           },
           {
             onSuccess: () => {
@@ -85,6 +91,7 @@ export function Composer({ userId, fixedBook }: { userId: string; fixedBook?: Pi
               setReview(false)
               setCategory('general')
               setUpTo('')
+              setFiles([])
               if (!fixedBook) setBook(null)
             },
           },
@@ -92,6 +99,33 @@ export function Composer({ userId, fixedBook }: { userId: string; fixedBook?: Pi
       }}
     >
       <TextAreaField label={isReview ? 'Tu reseña' : '¿Qué estás leyendo o pensando?'} rows={3} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
+      <input
+        ref={picker}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        hidden
+        onChange={(e) => {
+          const picked = Array.from(e.target.files ?? [])
+          setFiles((cur) => [...cur, ...picked].slice(0, 4))
+          e.target.value = ''
+        }}
+      />
+      {previews.length > 0 && (
+        <ul className="grid grid-cols-4 gap-2">
+          {previews.map((src, i) => (
+            <li key={src} className="relative aspect-square overflow-hidden rounded-lg bg-sunken">
+              <img src={src} alt={`Foto ${i + 1}`} className="size-full object-cover" />
+              <button type="button" aria-label="Quitar foto" onClick={() => setFiles((cur) => cur.filter((_, j) => j !== i))} className="absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-ink/80 text-paper">
+                <X className="size-4" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Button type="button" variant="secondary" size="sm" disabled={files.length >= 4} onClick={() => picker.current?.click()}>
+        <ImagePlus className="size-4" aria-hidden /> {files.length ? `Fotos (${files.length}/4)` : 'Añadir fotos'}
+      </Button>
       {!fixedBook && <BookPicker value={book} onChange={(b) => { setBook(b); if (!b) setReview(false) }} />}
 
       {effectiveBook && (
@@ -141,7 +175,7 @@ export function Composer({ userId, fixedBook }: { userId: string; fixedBook?: Pi
         </div>
       )}
 
-      {create.isError && <Alert tone="error">No se pudo publicar. Intenta de nuevo.</Alert>}
+      {create.isError && <Alert tone="error">{create.error instanceof ImageError ? create.error.message : 'No se pudo publicar. Intenta de nuevo.'}</Alert>}
       <Button type="submit" loading={create.isPending} disabled={!canSend}>
         Publicar
       </Button>
