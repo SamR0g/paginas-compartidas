@@ -2,7 +2,7 @@ import { supabase } from '@/integrations/supabase/client'
 import type { Announcement, AttendanceStatus, Meeting, Poll } from '@/types'
 
 // ---------------------------------------------------------------- anuncios
-const ANNOUNCEMENT_COLUMNS = 'id, title, body, pinned, created_at'
+const ANNOUNCEMENT_COLUMNS = 'id, title, body, pinned, image_path, created_at'
 
 export async function fetchAnnouncements(limit = 20): Promise<Announcement[]> {
   const { data, error } = await supabase
@@ -15,14 +15,35 @@ export async function fetchAnnouncements(limit = 20): Promise<Announcement[]> {
   return data as Announcement[]
 }
 
-export async function createAnnouncement(userId: string, a: { title: string; body: string | null; pinned: boolean }): Promise<void> {
-  const { error } = await supabase.from('announcements').insert({ ...a, created_by: userId })
+const ANNOUNCEMENT_IMAGES = 'announcement-images'
+
+async function uploadAnnouncementImage(userId: string, image: Blob): Promise<string> {
+  const path = `${userId}/${crypto.randomUUID()}.webp`
+  const { error } = await supabase.storage.from(ANNOUNCEMENT_IMAGES).upload(path, image, { contentType: 'image/webp', upsert: false })
   if (error) throw error
+  return path
 }
 
-export async function deleteAnnouncement(id: string): Promise<void> {
+export async function createAnnouncement(userId: string, a: { title: string; body: string | null; pinned: boolean; image?: Blob | null }): Promise<void> {
+  const { image, ...fields } = a
+  const image_path = image ? await uploadAnnouncementImage(userId, image) : null
+  const { error } = await supabase.from('announcements').insert({ ...fields, image_path, created_by: userId })
+  if (error) {
+    if (image_path) await supabase.storage.from(ANNOUNCEMENT_IMAGES).remove([image_path])
+    throw error
+  }
+}
+
+export async function deleteAnnouncement(id: string, imagePath?: string | null): Promise<void> {
   const { error } = await supabase.from('announcements').delete().eq('id', id)
   if (error) throw error
+  if (imagePath) await supabase.storage.from(ANNOUNCEMENT_IMAGES).remove([imagePath])
+}
+
+export async function fetchAnnouncementImageUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from(ANNOUNCEMENT_IMAGES).createSignedUrl(path, 60 * 60)
+  if (error || !data) throw error ?? new Error('No se pudo firmar la imagen')
+  return data.signedUrl
 }
 
 // ---------------------------------------------------------------- reuniones
@@ -275,9 +296,28 @@ export async function updateMeeting(id: string, m: NewMeeting): Promise<void> {
   if (error) throw error
 }
 
-export async function updateAnnouncement(id: string, a: { title: string; body: string | null; pinned: boolean }): Promise<void> {
-  const { error } = await supabase.from('announcements').update(a).eq('id', id)
-  if (error) throw error
+/** `image`: foto nueva que reemplaza a la anterior; `removeImage`: quitar la foto actual sin poner otra. */
+export async function updateAnnouncement(
+  id: string,
+  userId: string,
+  a: { title: string; body: string | null; pinned: boolean; image?: Blob | null; removeImage?: boolean },
+  oldPath: string | null,
+): Promise<void> {
+  const { image, removeImage, ...fields } = a
+  const patch: Record<string, unknown> = { ...fields }
+  let newPath: string | null = null
+  if (image) {
+    newPath = await uploadAnnouncementImage(userId, image)
+    patch.image_path = newPath
+  } else if (removeImage) {
+    patch.image_path = null
+  }
+  const { error } = await supabase.from('announcements').update(patch).eq('id', id)
+  if (error) {
+    if (newPath) await supabase.storage.from(ANNOUNCEMENT_IMAGES).remove([newPath])
+    throw error
+  }
+  if (oldPath && (newPath || removeImage)) await supabase.storage.from(ANNOUNCEMENT_IMAGES).remove([oldPath])
 }
 
 export interface PollEdit {

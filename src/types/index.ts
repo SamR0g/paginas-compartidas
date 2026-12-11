@@ -160,6 +160,7 @@ export interface Announcement {
   title: string
   body: string | null
   pinned: boolean
+  image_path: string | null
   created_at: string
 }
 

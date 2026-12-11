@@ -1,3 +1,4 @@
+import { AnnouncementImage } from '@/features/club/components/AnnouncementImage'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, Flame, Pin, Plus, Stamp, Vote } from 'lucide-react'
 import { useAuth } from '@/app/providers/AuthProvider'
@@ -100,6 +101,7 @@ export function HomePage() {
                   {a.pinned && <Pin className="size-4 text-bronze" aria-label="Fijado" />} {a.title}
                 </p>
                 {a.body && <p className="mt-1 whitespace-pre-line text-sm">{a.body}</p>}
+                <AnnouncementImage path={a.image_path} />
                 <p className="mt-1 text-xs text-ink-soft">{timeAgo(a.created_at)}</p>
               </li>
             ))}

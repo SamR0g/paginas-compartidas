@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  castVote, createAnnouncement, updateMeeting, updateAnnouncement, updatePoll, type PollEdit, fetchRecentPhotos, createCapsule, deleteCapsule, fetchCapsules, createBlindRead, deleteBlindRead, fetchBlindReads, deleteMeetingPhoto, fetchMeetingPhotos, fetchPhotoUrl, uploadMeetingPhoto, type MeetingPhoto, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
+  castVote, createAnnouncement, fetchAnnouncementImageUrl, updateMeeting, updateAnnouncement, updatePoll, type PollEdit, fetchRecentPhotos, createCapsule, deleteCapsule, fetchCapsules, createBlindRead, deleteBlindRead, fetchBlindReads, deleteMeetingPhoto, fetchMeetingPhotos, fetchPhotoUrl, uploadMeetingPhoto, type MeetingPhoto, createMeeting, createPoll, deleteAnnouncement, deleteMeeting, deletePoll,
   fetchAnnouncements, fetchAttendees, fetchMeetings, fetchMyVotes, fetchPolls, fetchReadingNow, fetchResults,
   setAttendance, setMeetingCancelled, type NewMeeting, type NewPoll,
 } from './api'
@@ -23,11 +23,16 @@ function useInvalidate(...keys: string[]) {
 
 export function useCreateAnnouncement(userId: string) {
   const done = useInvalidate('announcements')
-  return useMutation({ mutationFn: (a: { title: string; body: string | null; pinned: boolean }) => createAnnouncement(userId, a), onSuccess: done })
+  return useMutation({ mutationFn: async (a: { title: string; body: string | null; pinned: boolean; file?: File | null }) => {
+      const { file, ...rest } = a
+      return createAnnouncement(userId, { ...rest, image: file ? await compressCover(file, 1600, 0.82) : null })
+    },
+    onSuccess: done,
+  })
 }
 export function useDeleteAnnouncement() {
   const done = useInvalidate('announcements')
-  return useMutation({ mutationFn: (id: string) => deleteAnnouncement(id), onSuccess: done })
+  return useMutation({ mutationFn: (a: { id: string; image_path: string | null }) => deleteAnnouncement(a.id, a.image_path), onSuccess: done })
 }
 export function useCreateMeeting(userId: string) {
   const done = useInvalidate('meetings')
@@ -105,11 +110,20 @@ export function useUpdateMeeting(id: string) {
   const done = useInvalidate('meetings')
   return useMutation({ mutationFn: (m: NewMeeting) => updateMeeting(id, m), onSuccess: done })
 }
-export function useUpdateAnnouncement(id: string) {
+export function useUpdateAnnouncement(id: string, userId: string, oldPath: string | null) {
   const done = useInvalidate('announcements')
-  return useMutation({ mutationFn: (a: { title: string; body: string | null; pinned: boolean }) => updateAnnouncement(id, a), onSuccess: done })
+  return useMutation({
+    mutationFn: async (a: { title: string; body: string | null; pinned: boolean; file?: File | null; removeImage?: boolean }) => {
+      const { file, ...rest } = a
+      return updateAnnouncement(id, userId, { ...rest, image: file ? await compressCover(file, 1600, 0.82) : null }, oldPath)
+    },
+    onSuccess: done,
+  })
 }
 export function useUpdatePoll(id: string) {
   const done = useInvalidate('polls', 'poll-results')
   return useMutation({ mutationFn: (p: PollEdit) => updatePoll(id, p), onSuccess: done })
 }
+
+export const useAnnouncementImageUrl = (path: string | null) =>
+  useQuery({ queryKey: ['announcement-image', path], queryFn: () => fetchAnnouncementImageUrl(path as string), enabled: Boolean(path), staleTime: 50 * 60_000, gcTime: 55 * 60_000 }).data
