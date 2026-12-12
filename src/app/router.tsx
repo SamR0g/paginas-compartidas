@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router-dom'
 import { FullScreenLoader } from '@/components/ui/Spinner'
 import { AdminLayout } from './layouts/AdminLayout'
 import { AppLayout } from './layouts/AppLayout'
+import { DemoLayout } from '@/pages/demo/DemoLayout'
 import { AuthLayout } from './layouts/AuthLayout'
 import { RedirectIfSignedIn, RequireAuth, RequireOnboarded, RequireRole } from './guards/guards'
 
@@ -10,6 +11,17 @@ const page = <T extends Record<string, unknown>>(load: () => Promise<T>, name: k
   async () => ({ Component: (await load())[name] as React.ComponentType })
 
 const routes: RouteObject[] = [
+  {
+    // Modo espectador: público, solo lectura y con datos ficticios (no consulta la base de datos).
+    path: '/demo',
+    element: <DemoLayout />,
+    children: [
+      { index: true, lazy: page(() => import('@/pages/demo/DemoPages'), 'DemoHome') },
+      { path: 'libros', lazy: page(() => import('@/pages/demo/DemoPages'), 'DemoLibrary') },
+      { path: 'comunidad', lazy: page(() => import('@/pages/demo/DemoPages'), 'DemoCommunity') },
+      { path: 'club', lazy: page(() => import('@/pages/demo/DemoPages'), 'DemoClub') },
+    ],
+  },
   {
     element: <AuthLayout />,
     children: [

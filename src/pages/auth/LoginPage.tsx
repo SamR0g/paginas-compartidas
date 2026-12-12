@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/Field'
@@ -47,7 +47,11 @@ export function LoginPage() {
         </Button>
       </form>
 
-      <p className="mt-8 text-sm text-ink-soft">
+      <Link to="/demo" className="mt-6 flex min-h-12 w-full items-center justify-center rounded-full border border-line bg-transparent px-6 font-medium transition hover:bg-sunken">
+        Entrar como espectador
+      </Link>
+
+      <p className="mt-6 text-sm text-ink-soft">
         ¿Olvidaste tu contraseña o aún no tienes cuenta? El acceso es por enlace: pídelo a quien administra el club.
       </p>
     </div>
