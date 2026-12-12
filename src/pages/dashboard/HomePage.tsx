@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card'
 import { Spinner } from '@/components/ui/Spinner'
 import { PostCard } from '@/features/community/components/PostCard'
 import { useFeed } from '@/features/community/hooks'
+import { Feed } from '@/features/community/components/Feed'
 import { summarizeShelf } from '@/features/dashboard/summary'
 import { useAnnouncements, useMeetings, usePolls, useReadingNow } from '@/features/club/hooks'
 import { pollState, splitMeetings } from '@/features/club/logic'
@@ -90,8 +91,8 @@ export function HomePage() {
         </div>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="min-w-0 space-y-10">
+      <div className="grid gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="min-w-0 space-y-10 lg:col-start-1 lg:row-start-1">
       {(announcements.data?.length ?? 0) > 0 && (
         <Section title="Anuncios">
           <ul className="space-y-3">
@@ -151,21 +152,10 @@ export function HomePage() {
         )}
       </Section>
 
-      <Section title="Actividad reciente" to="/comunidad">
-        {feed.isLoading ? <Spinner /> : recent.length === 0 ? (
-          <p className="text-sm text-ink-soft">Aún no hay publicaciones. <Link to="/comunidad" className="text-forest underline underline-offset-4">Escribe la primera</Link>.</p>
-        ) : (
-          <div className="space-y-4">
-            {recent.map((post) => (
-              <PostCard key={post.id} post={post} userId={profile.id} isStaff={isStaff} mine={post.book_id ? (() => { const e = shelf.data?.find((x) => x.book_id === post.book_id); return e ? { status: e.status, current_page: e.current_page } : undefined })() : undefined} />
-            ))}
-          </div>
-        )}
-      </Section>
 
         </div>
 
-        <aside className="min-w-0 space-y-8 lg:sticky lg:top-8 lg:self-start">
+        <aside className="min-w-0 space-y-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-8 lg:self-start">
       <Link
         to="/pasaporte"
         className="group flex items-center gap-4 rounded-card border border-bronze/40 bg-bronze-soft p-5 shadow-soft transition hover:shadow-lift"
@@ -262,6 +252,25 @@ export function HomePage() {
         </Link>
       )}
         </aside>
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+      <Section title="Actividad reciente" to="/comunidad">
+        {/* Celular: todo el feed, con "Ver más". Escritorio: las 3 publicaciones más recientes. */}
+        <div className="lg:hidden">
+          <Feed userId={profile.id} isStaff={isStaff} />
+        </div>
+        <div className="hidden lg:block">
+        {feed.isLoading ? <Spinner /> : recent.length === 0 ? (
+          <p className="text-sm text-ink-soft">Aún no hay publicaciones. <Link to="/comunidad" className="text-forest underline underline-offset-4">Escribe la primera</Link>.</p>
+        ) : (
+          <div className="space-y-4">
+            {recent.map((post) => (
+              <PostCard key={post.id} post={post} userId={profile.id} isStaff={isStaff} mine={post.book_id ? (() => { const e = shelf.data?.find((x) => x.book_id === post.book_id); return e ? { status: e.status, current_page: e.current_page } : undefined })() : undefined} />
+            ))}
+          </div>
+        )}
+      </div>
+      </Section>
+        </div>
       </div>
     </div>
   )
