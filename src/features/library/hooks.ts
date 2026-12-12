@@ -122,7 +122,7 @@ function useRefreshBook(bookId: string) {
 
 export function useUpdateBook(bookId: string) {
   const refresh = useRefreshBook(bookId)
-  return useMutation({ mutationFn: (edit: BookEdit) => updateBook(bookId, edit), onSuccess: refresh })
+  return useMutation({ mutationFn: (v: { edit: BookEdit; cover?: { file: File; userId: string } | null }) => updateBook(bookId, v.edit, v.cover), onSuccess: refresh })
 }
 
 export function useSetBookPages(bookId: string) {

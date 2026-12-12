@@ -220,9 +220,23 @@ export interface BookEdit {
   genre: string | null
 }
 
-export async function updateBook(id: string, edit: BookEdit): Promise<Book> {
-  const { data, error } = await supabase.from('books').update(edit).eq('id', id).select(BOOK_COLUMNS).single()
-  if (error) throw error
+/** `cover`: portada nueva (solo se usa cuando el libro no tiene; la sube quien edita, en su carpeta). */
+export async function updateBook(id: string, edit: BookEdit, cover?: { file: File; userId: string } | null): Promise<Book> {
+  let uploadedPath: string | null = null
+  const patch: Record<string, unknown> = { ...edit }
+  if (cover) {
+    uploadedPath = `${cover.userId}/${crypto.randomUUID()}.webp`
+    const { error: uploadError } = await supabase.storage
+      .from('book-covers')
+      .upload(uploadedPath, await compressCover(cover.file), { contentType: 'image/webp', upsert: false })
+    if (uploadError) throw uploadError
+    patch.cover_url = supabase.storage.from('book-covers').getPublicUrl(uploadedPath).data.publicUrl
+  }
+  const { data, error } = await supabase.from('books').update(patch).eq('id', id).select(BOOK_COLUMNS).single()
+  if (error) {
+    if (uploadedPath) await supabase.storage.from('book-covers').remove([uploadedPath])
+    throw error
+  }
   return data as unknown as Book
 }
 

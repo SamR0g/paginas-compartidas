@@ -3,7 +3,7 @@ import { ImagePlus, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 
 /** Elegir una sola imagen con vista previa. `current` es la URL de la imagen ya guardada (si hay). */
-export function SingleImagePicker({ file, onChange, current, onRemoveCurrent }: { file: File | null; onChange: (f: File | null) => void; current?: string | null; onRemoveCurrent?: () => void }) {
+export function SingleImagePicker({ file, onChange, current, onRemoveCurrent, label }: { label?: string; file: File | null; onChange: (f: File | null) => void; current?: string | null; onRemoveCurrent?: () => void }) {
   const input = useRef<HTMLInputElement>(null)
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file])
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
@@ -20,7 +20,7 @@ export function SingleImagePicker({ file, onChange, current, onRemoveCurrent }: 
         </div>
       )}
       <Button type="button" variant="secondary" size="sm" onClick={() => input.current?.click()}>
-        <ImagePlus className="size-4" aria-hidden /> {shown ? 'Cambiar imagen' : 'Añadir imagen (opcional)'}
+        <ImagePlus className="size-4" aria-hidden /> {shown ? 'Cambiar imagen' : (label ?? 'Añadir imagen (opcional)')}
       </Button>
     </div>
   )

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useAuth } from '@/app/providers/AuthProvider'
+import { SingleImagePicker } from '@/components/ui/SingleImagePicker'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { TextAreaField, TextField } from '@/components/ui/Field'
@@ -9,7 +11,9 @@ const GENRES = ['Novela', 'Cuento', 'Fantasía', 'Ciencia ficción', 'Misterio',
 
 /** Corrige los datos de un libro (lo puede hacer quien lo agregó o el staff; la base de datos lo exige). */
 export function EditBookForm({ book, onDone }: { book: Book; onDone: () => void }) {
+  const { profile } = useAuth()
   const update = useUpdateBook(book.id)
+  const [coverFile, setCoverFile] = useState<File | null>(null)
   const [title, setTitle] = useState(book.title)
   const [authors, setAuthors] = useState(book.authors.join(', '))
   const [pages, setPages] = useState(book.page_count ? String(book.page_count) : '')
@@ -25,16 +29,26 @@ export function EditBookForm({ book, onDone }: { book: Book; onDone: () => void 
         e.preventDefault()
         update.mutate(
           {
-            title: title.trim(),
-            authors: authors.split(',').map((a) => a.trim()).filter(Boolean).slice(0, 10),
-            page_count: pages ? pagesNum : null,
-            description: description.trim() || null,
-            genre: genre.trim() || null,
+            edit: {
+              title: title.trim(),
+              authors: authors.split(',').map((a) => a.trim()).filter(Boolean).slice(0, 10),
+              page_count: pages ? pagesNum : null,
+              description: description.trim() || null,
+              genre: genre.trim() || null,
+            },
+            cover: coverFile && profile ? { file: coverFile, userId: profile.id } : null,
           },
           { onSuccess: onDone },
         )
       }}
     >
+      {!book.cover_url && (
+        <div className="space-y-1.5">
+          <p className="text-sm font-medium">Portada</p>
+          <p className="text-sm text-ink-soft">Este libro aún no tiene portada. Puedes subir una foto.</p>
+          <SingleImagePicker file={coverFile} onChange={setCoverFile} label="Subir portada" />
+        </div>
+      )}
       <TextField label="Título" required maxLength={300} value={title} onChange={(e) => setTitle(e.target.value)} />
       <TextField label="Autores (separados por coma)" maxLength={300} value={authors} onChange={(e) => setAuthors(e.target.value)} />
       <TextField
