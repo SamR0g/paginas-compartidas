@@ -24,6 +24,8 @@ export function describeNotification(n: AppNotification): { text: string; to: st
       return { text: n.meeting ? `Nueva reunión: «${n.meeting.title}»` : 'Hay una nueva reunión', to: '/reuniones' }
     case 'poll':
       return { text: n.poll ? `Nueva votación: «${n.poll.title}»` : 'Hay una nueva votación', to: '/votaciones' }
+    case 'letter':
+      return { text: 'Alguien te dejó una carta en tu chimenea 🎄', to: '/chimenea' }
     case 'challenge':
       return { text: n.challenge ? `Nuevo reto: «${n.challenge.title}»` : 'Hay un nuevo reto', to: '/retos' }
   }

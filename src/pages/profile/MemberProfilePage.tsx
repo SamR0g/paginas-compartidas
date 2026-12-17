@@ -1,5 +1,6 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, PenLine } from 'lucide-react'
+import { isWritingSeason } from '@/features/letters/season'
 import { useAuth } from '@/app/providers/AuthProvider'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Spinner } from '@/components/ui/Spinner'
@@ -30,6 +31,19 @@ export function MemberProfilePage() {
         Volver
       </Link>
       <ProfileSummary profile={query.data} />
+      {isWritingSeason() && query.data.username && (
+        <Link
+          to={`/chimenea?para=${encodeURIComponent(query.data.username)}`}
+          className="flex items-center gap-3 rounded-card p-4 text-[#fbf3e4] shadow-soft transition hover:shadow-lift"
+          style={{ background: 'linear-gradient(120deg, #173527 0%, #24473a 60%, #5a1d26 100%)' }}
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#e2612f] text-white"><PenLine className="size-5" aria-hidden /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-serif text-lg">Dejarle una carta en su chimenea</span>
+            <span className="block text-sm text-[#fbf3e4]/80">La abrirá el 31 de diciembre 🎄</span>
+          </span>
+        </Link>
+      )}
       <Card className="space-y-4">
         <h2 className="text-2xl">Insignias</h2>
         <BadgeGrid earned={new Set((badges.data ?? []).map((b) => b.badge_key))} showLocked={false} />

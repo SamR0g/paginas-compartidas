@@ -21,6 +21,7 @@ import { ProgressBar } from '@/features/library/components/ProgressBar'
 import { progressPercent } from '@/features/library/progress'
 import { useMyShelf } from '@/features/library/hooks'
 import { firstName, formatDateTime, greetingForHour, timeAgo, todayISO } from '@/utils/format'
+import { SeasonBanner } from '@/features/letters/components/SeasonCards'
 
 function Section({ title, to, id, children }: { title: string; to?: string; id?: string; children: React.ReactNode }) {
   return (
@@ -90,6 +91,8 @@ export function HomePage() {
           </Link>
         </div>
       </header>
+
+      <SeasonBanner userId={profile.id} />
 
       <div className="grid gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-10 lg:col-start-1 lg:row-start-1">

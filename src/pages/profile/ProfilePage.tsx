@@ -13,6 +13,7 @@ import { MIN_PASSWORD_LENGTH, newPasswordSchema, type NewPasswordValues } from '
 import { AvatarUpload } from '@/features/profile/components/AvatarUpload'
 import { ProfileForm } from '@/features/profile/components/ProfileForm'
 import { ProfileSummary } from '@/features/profile/components/ProfileSummary'
+import { FireplaceProfileCard } from '@/features/letters/components/SeasonCards'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 
 function ChangePassword() {
@@ -83,6 +84,7 @@ export function ProfilePage() {
       ) : (
         <div className="space-y-4">
         <ProfileSummary profile={profile} />
+        <FireplaceProfileCard userId={profile.id} />
         <Link to="/pasaporte" className="inline-flex min-h-11 items-center text-sm font-medium text-forest underline underline-offset-4">
           Ver mi pasaporte de lectura, insignias y calendario →
         </Link>

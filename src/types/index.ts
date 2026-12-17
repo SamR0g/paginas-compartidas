@@ -117,7 +117,7 @@ export interface PostComment {
   author: Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_path'> | null
 }
 
-export type NotificationType = 'post' | 'comment' | 'like' | 'progress_shared' | 'badge' | 'challenge' | 'announcement' | 'meeting' | 'poll'
+export type NotificationType = 'post' | 'comment' | 'like' | 'progress_shared' | 'badge' | 'challenge' | 'announcement' | 'meeting' | 'poll' | 'letter'
 
 export interface AppNotification {
   id: string

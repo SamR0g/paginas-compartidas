@@ -23,7 +23,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/libros', label: 'Biblioteca', icon: BookOpen, also: ['/ruleta'] },
   { to: '/comunidad', label: 'Comunidad', icon: MessagesSquare },
   { to: '/reuniones', label: 'Club', icon: CalendarDays, also: ['/votaciones', '/retos', '/pasaporte', '/estadisticas', '/anio', '/especiales', '/ciegas', '/capsulas'] },
-  { to: '/perfil', label: 'Perfil', icon: User },
+  { to: '/perfil', label: 'Perfil', icon: User, also: ['/chimenea'] },
   { to: '/admin', label: 'Administración', short: 'Admin', icon: Shield, roles: ['admin'] },
 ]
 

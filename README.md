@@ -62,6 +62,16 @@ Sube el repositorio a GitHub, impórtalo en Vercel y agrega las dos variables `V
 
 Android (Chrome): menú → *Instalar aplicación*. iPhone (Safari): *Compartir → Agregar a pantalla de inicio*.
 
+## Temporada navideña: la chimenea
+
+Del **1 de diciembre al 6 de enero** aparece un botón de temporada en el Inicio y la tarjeta *Mi chimenea* en el Perfil (ruta `/chimenea`).
+
+- Cada integrante tiene una sala navideña con chimenea; elige el color de sus calcetines.
+- *Mandar una carta*: se elige a alguien del club, se diseña el sobre (forma, papel, color y cierre) y se escribe la carta (600 caracteres) con foto opcional y una canción **o** una nota de voz de hasta 1 minuto.
+- Las cartas se abren el **31 de diciembre a las 00:00 (Guadalajara)**. Hasta entonces la base de datos no entrega ni el texto, ni los adjuntos, ni quién la mandó (función `letters_inbox()` y políticas de Storage del bucket privado `letters`). La fecha y la temporada las pone un trigger, no el navegador.
+- Quien recibe una carta recibe un aviso sin remitente. Quien la mandó puede retirarla mientras siga sellada; quien la recibe puede borrarla ya abierta.
+- Migraciones: `20261217000026_letter_notification_type.sql` y `20261217000027_fireplace_letters.sql`. La nota de voz necesita `microphone=(self)` en `Permissions-Policy` (ya está en `vercel.json`).
+
 ## Cómo funciona el acceso
 
 **Invitar:** Administración → Invitaciones → *Generar enlace* → copiar o compartir por WhatsApp. El enlace solo se muestra en ese momento: en la base de datos se guarda únicamente su hash SHA-256. Si se pierde, se revoca y se genera otro.
