@@ -140,7 +140,28 @@ export interface PostEdit {
 }
 
 /** Solo el autor puede editar (lo exige la base de datos). El libro y el tipo no cambian. */
-export async function updatePost(id: string, edit: PostEdit): Promise<void> {
-  const { error } = await supabase.from('posts').update(edit).eq('id', id)
-  if (error) throw error
+export async function updatePost(
+  id: string,
+  edit: PostEdit,
+  photos?: { userId: string; keep: string[]; removed: string[]; added: Blob[] },
+): Promise<void> {
+  const patch: Record<string, unknown> = { ...edit }
+  const uploaded: string[] = []
+  try {
+    if (photos) {
+      for (const img of photos.added) {
+        const path = `${photos.userId}/${crypto.randomUUID()}.webp`
+        const { error: upErr } = await supabase.storage.from(POST_IMAGES).upload(path, img, { contentType: 'image/webp', upsert: false })
+        if (upErr) throw upErr
+        uploaded.push(path)
+      }
+      patch.image_paths = [...photos.keep, ...uploaded]
+    }
+    const { error } = await supabase.from('posts').update(patch).eq('id', id)
+    if (error) throw error
+  } catch (err) {
+    if (uploaded.length) await supabase.storage.from(POST_IMAGES).remove(uploaded)
+    throw err
+  }
+  if (photos?.removed.length) await supabase.storage.from(POST_IMAGES).remove(photos.removed)
 }

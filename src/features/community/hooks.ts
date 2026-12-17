@@ -83,7 +83,13 @@ export function useDeleteComment(postId: string) {
 
 export function useUpdatePost(postId: string) {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: (edit: PostEdit) => updatePost(postId, edit), onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }) })
+  return useMutation({
+    mutationFn: async (v: { edit: PostEdit; photos?: { userId: string; keep: string[]; removed: string[]; files: File[] } }) => {
+      const photos = v.photos && { ...v.photos, added: await Promise.all(v.photos.files.map((f) => compressCover(f, 1600, 0.82))) }
+      return updatePost(postId, v.edit, photos)
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }),
+  })
 }
 
 export const useCommentImageUrl = (path: string | null) =>

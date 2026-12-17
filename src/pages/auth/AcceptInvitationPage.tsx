@@ -65,12 +65,13 @@ export function AcceptInvitationPage() {
         <p className="mt-3 text-ink-soft">
           Puede haber caducado, haberse usado o haber sido revocado. Pide a quien administra el club que te envíe uno nuevo.
         </p>
-        <p className="mt-6 text-sm">
-          ¿Ya tienes cuenta?{' '}
-          <Link to="/entrar" className="font-medium text-forest underline underline-offset-4">
-            Inicia sesión
-          </Link>
-        </p>
+        <p className="mt-6 text-sm text-ink-soft">¿Ya creaste tu cuenta? Entra con tu correo y contraseña.</p>
+        <Link
+          to="/entrar"
+          className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-forest px-6 font-medium text-forest-ink transition hover:opacity-90 max-lg:min-h-12"
+        >
+          Iniciar sesión
+        </Link>
       </div>
     )
   }
@@ -79,7 +80,7 @@ export function AcceptInvitationPage() {
     <div>
       <p className="eyebrow">Estás invitado</p>
       <h1 className="mt-2 text-4xl">Crea tu cuenta</h1>
-      <p className="mt-3 text-ink-soft">Este enlace es de un solo uso. Después completarás tu perfil.</p>
+      <p className="mt-3 text-ink-soft">Después de crear tu cuenta completarás tu perfil.</p>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-5">
         <TextField label="Tu nombre" autoComplete="name" error={errors.full_name?.message} {...register('full_name')} />
@@ -106,6 +107,16 @@ export function AcceptInvitationPage() {
           Crear cuenta y entrar
         </Button>
       </form>
+
+      <div className="mt-8 border-t border-line pt-6">
+        <p className="text-sm text-ink-soft">¿Ya tienes cuenta?</p>
+        <Link
+          to="/entrar"
+          className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-line px-6 font-medium transition hover:bg-sunken max-lg:min-h-12"
+        >
+          Iniciar sesión
+        </Link>
+      </div>
     </div>
   )
 }

@@ -113,6 +113,11 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
         >
           <MessageCircle className="size-4" aria-hidden /> {post.comment_count}
         </button>
+        {isAuthor && !editing && !post.meeting_id && (
+          <button type="button" onClick={() => setEditing(true)} className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm text-ink-soft transition hover:bg-sunken hover:text-ink">
+            <Pencil className="size-4" aria-hidden /> Editar
+          </button>
+        )}
       </footer>
 
       {showComments && <Comments postId={post.id} userId={userId} isStaff={isStaff} />}
