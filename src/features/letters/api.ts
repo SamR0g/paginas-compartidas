@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client'
-import type { EnvelopeColor, EnvelopeDesign, EnvelopePaper, EnvelopeSeal, EnvelopeShape, StockingColor } from './options'
+import { DEFAULT_DECOR, type EnvelopeColor, type EnvelopeDesign, type EnvelopePaper, type EnvelopeSeal, type EnvelopeShape, type FireplaceDecor, type LightStyle, type RugColor, type StockingColor, type WallColor } from './options'
 
 const BUCKET = 'letters'
 
@@ -66,14 +66,28 @@ export async function fetchMembers(): Promise<ClubMember[]> {
   return data as ClubMember[]
 }
 
-export async function fetchStockingColors(): Promise<Record<string, StockingColor>> {
-  const { data, error } = await supabase.from('fireplaces').select('user_id, stocking_color')
+/** Decoración de la sala de cada integrante (quien no ha personalizado usa la de siempre). */
+export async function fetchFireplaces(): Promise<Record<string, FireplaceDecor>> {
+  const { data, error } = await supabase.from('fireplaces').select('user_id, stocking_color, wall_color, rug_color, lights')
   if (error) throw error
-  return Object.fromEntries((data ?? []).map((r) => [r.user_id as string, r.stocking_color as StockingColor]))
+  return Object.fromEntries(
+    (data ?? []).map((r) => [
+      r.user_id as string,
+      {
+        stocking: (r.stocking_color as StockingColor) ?? DEFAULT_DECOR.stocking,
+        wall: (r.wall_color as WallColor) ?? DEFAULT_DECOR.wall,
+        rug: (r.rug_color as RugColor) ?? DEFAULT_DECOR.rug,
+        lights: (r.lights as LightStyle) ?? DEFAULT_DECOR.lights,
+      },
+    ]),
+  )
 }
 
-export async function saveStockingColor(userId: string, color: StockingColor): Promise<void> {
-  const { error } = await supabase.from('fireplaces').upsert({ user_id: userId, stocking_color: color }, { onConflict: 'user_id' })
+export async function saveFireplace(userId: string, decor: FireplaceDecor): Promise<void> {
+  const { error } = await supabase.from('fireplaces').upsert(
+    { user_id: userId, stocking_color: decor.stocking, wall_color: decor.wall, rug_color: decor.rug, lights: decor.lights },
+    { onConflict: 'user_id' },
+  )
   if (error) throw error
 }
 

@@ -1,6 +1,9 @@
-import { memo, useMemo, type ReactNode } from 'react'
+import { memo, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { cn } from '@/utils/cn'
-import { colorHex, shade, stockingHex, type EnvelopeDesign, type StockingColor } from '../options'
+import {
+  colorHex, DEFAULT_DECOR, lightColors, RUG_COLORS, shade, stockingHex, WALL_COLORS,
+  type EnvelopeDesign, type LightStyle, type RugColor, type StockingColor, type WallColor,
+} from '../options'
 
 /**
  * Sala navideña ilustrada en SVG (sin imágenes): pared con lambrín, ventana nevada, chimenea de ladrillo
@@ -35,7 +38,71 @@ const GLASS = { x0: 140, y0: 164, x1: 254, y1: 362 }
 const MULLION_X = (GLASS.x0 + GLASS.x1) / 2
 const MULLION_Y = 263
 
-const LIGHT_COLORS = ['#ff5a4f', '#ffd447', '#58e08a', '#5aa9ff', '#ffa040', '#ff7ac0']
+// ---------------------------------------------------------------- sala horneada (en canvas, con colores a elegir)
+
+const imageCache = new Map<string, Promise<HTMLImageElement>>()
+function loadImage(src: string): Promise<HTMLImageElement> {
+  let p = imageCache.get(src)
+  if (!p) {
+    p = new Promise((resolve, reject) => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.onload = () => resolve(img)
+      img.onerror = () => { imageCache.delete(src); reject(new Error(`No se pudo cargar ${src}`)) }
+      img.src = src
+    })
+    imageCache.set(src, p)
+  }
+  return p
+}
+
+/** Pinta `color` solo donde `mask` es opaca y lo mezcla con el modo indicado (multiply conserva sombras y textura). */
+function tint(ctx: CanvasRenderingContext2D, mask: CanvasImageSource, color: string, op: GlobalCompositeOperation, alpha = 1) {
+  const { width, height } = ctx.canvas
+  const layer = document.createElement('canvas')
+  layer.width = width
+  layer.height = height
+  const l = layer.getContext('2d')
+  if (!l) return
+  l.fillStyle = color
+  l.fillRect(0, 0, width, height)
+  l.globalCompositeOperation = 'destination-in'
+  l.drawImage(mask, 0, 0, width, height)
+  ctx.save()
+  ctx.globalCompositeOperation = op
+  ctx.globalAlpha = alpha
+  ctx.drawImage(layer, 0, 0)
+  ctx.restore()
+}
+
+const RoomCanvas = memo(function RoomCanvas({ wall, rug, night }: { wall: WallColor; rug: RugColor; night: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    let cancelled = false
+    const wallTint = WALL_COLORS.find((w) => w.key === wall)?.tint ?? null
+    const rugHue = RUG_COLORS.find((r) => r.key === rug)?.hue ?? null
+    Promise.all([
+      loadImage('/scene/room.webp'),
+      wallTint ? loadImage('/scene/mask-wall.webp') : null,
+      rugHue ? loadImage('/scene/mask-rug.webp') : null,
+    ])
+      .then(([room, wallMask, rugMask]) => {
+        const canvas = ref.current
+        const ctx = canvas?.getContext('2d')
+        if (cancelled || !canvas || !ctx) return
+        canvas.width = room.naturalWidth
+        canvas.height = room.naturalHeight
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        ctx.drawImage(room, 0, 0)
+        if (wallMask && wallTint) tint(ctx, wallMask, wallTint, 'multiply')
+        if (rugMask && rugHue) tint(ctx, rugMask, rugHue, 'hue')
+        if (night) tint(ctx, room, '#0b1430', 'multiply', 0.42)
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [wall, rug, night])
+  return <canvas ref={ref} aria-hidden className="absolute inset-0 size-full" />
+})
 
 // ---------------------------------------------------------------- ventana nevada
 
@@ -86,17 +153,25 @@ function Bulb({ x, y, color, delay, size = 1 }: { x: number; y: number; color: s
   )
 }
 
-const Lights = memo(function Lights() {
+const Lights = memo(function Lights({ style }: { style: LightStyle }) {
+  const { colors, star } = lightColors(style)
   return (
     <g>
+      <defs>
+        <radialGradient id={`xm-star-${style}`}>
+          <stop offset="0" stopColor={star} stopOpacity="0.8" />
+          <stop offset="0.4" stopColor={star} stopOpacity="0.25" />
+          <stop offset="1" stopColor={star} stopOpacity="0" />
+        </radialGradient>
+      </defs>
       {GARLAND_BULBS.map(([x, y], i) => (
-        <Bulb key={`g${i}`} x={x} y={y} color={LIGHT_COLORS[i % LIGHT_COLORS.length]!} delay={(i * 0.37) % 2.4} size={0.85} />
+        <Bulb key={`g${i}`} x={x} y={y} color={colors[i % colors.length]!} delay={(i * 0.37) % 2.4} size={0.85} />
       ))}
       {TREE_LIGHTS.map(([x, y], i) => (
-        <Bulb key={`t${i}`} x={x} y={y} color={LIGHT_COLORS[(i * 2 + 1) % LIGHT_COLORS.length]!} delay={(i * 0.53) % 2.4} size={0.62} />
+        <Bulb key={`t${i}`} x={x} y={y} color={colors[(i * 2 + 1) % colors.length]!} delay={(i * 0.53) % 2.4} size={0.62} />
       ))}
       <g transform={`translate(${STAR[0]} ${STAR[1]})`}>
-        <circle r={34} fill="url(#xm-starGlow)" className="xmas-glow" style={{ mixBlendMode: 'screen' }} />
+        <circle r={34} fill={`url(#xm-star-${style})`} className="xmas-glow" style={{ mixBlendMode: 'screen' }} />
       </g>
     </g>
   )
@@ -253,6 +328,10 @@ const TableTreats = memo(function TableTreats() {
 
 export interface FireplaceSceneProps {
   stockingColor: StockingColor
+  /** Color de la pared, de la alfombra y de los foquitos. */
+  wall?: WallColor
+  rug?: RugColor
+  lights?: LightStyle
   /** Nombre en la etiqueta del calcetín central. */
   ownerName?: string
   year: number
@@ -267,7 +346,8 @@ export interface FireplaceSceneProps {
 }
 
 export function FireplaceScene({
-  stockingColor, ownerName, year, letters = [], clearTable = false, night = false, onStockingClick, className, children,
+  stockingColor, wall = DEFAULT_DECOR.wall, rug = DEFAULT_DECOR.rug, lights = DEFAULT_DECOR.lights,
+  ownerName, year, letters = [], clearTable = false, night = false, onStockingClick, className, children,
 }: FireplaceSceneProps) {
   const color = stockingHex(stockingColor)
   const inStockings = useMemo(() => {
@@ -279,6 +359,7 @@ export function FireplaceScene({
 
   return (
     <div className={cn('relative w-full select-none', className)} style={{ aspectRatio: `${W} / ${H}` }}>
+      <RoomCanvas wall={wall} rug={rug} night={night} />
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full" role="img" aria-label="Sala navideña con chimenea encendida">
         <defs>
           <clipPath id="xm-glass"><rect x={GLASS.x0} y={GLASS.y0} width={GLASS.x1 - GLASS.x0} height={GLASS.y1 - GLASS.y0} /></clipPath>
@@ -362,9 +443,7 @@ export function FireplaceScene({
           </linearGradient>
         </defs>
 
-        {/* Sala horneada (pared, piso, chimenea, árbol, mesa…) */}
-        <image href="/scene/room.webp" x={0} y={0} width={W} height={H} preserveAspectRatio="none" />
-        {night && <rect x={0} y={0} width={W} height={H} fill="#0b1430" opacity={0.42} style={{ mixBlendMode: 'multiply' }} />}
+        {/* La sala horneada (pared, piso, chimenea, árbol, mesa…) está en el canvas de abajo. */}
 
         <WindowView />
         <text x={500} y={197} textAnchor="middle" fontFamily="'Fraunces Variable', Georgia, serif" fontStyle="italic" fontWeight={700} fontSize={23} fill="#2a1d14">{year}</text>
@@ -379,7 +458,7 @@ export function FireplaceScene({
           <Stocking key={x} x={x} i={i} color={color} letter={inStockings[i]} hasLetter={Boolean(inStockings[i])} name={i === 2 ? ownerName : undefined}
             onClick={onStockingClick ? () => onStockingClick(i) : undefined} sway />
         ))}
-        <Lights />
+        <Lights style={lights} />
 
         {!clearTable && <TableTreats />}
         {extra > 0 && (

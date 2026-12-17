@@ -93,3 +93,45 @@ export function songLinks(title: string, artist?: string | null) {
     youtube: `https://www.youtube.com/results?search_query=${q}`,
   }
 }
+
+// ---------------------------------------------------------------- decoración de la sala
+
+export type WallColor = 'cream' | 'sage' | 'blush' | 'mist' | 'forest' | 'wine'
+export type RugColor = 'red' | 'green' | 'blue' | 'purple'
+export type LightStyle = 'multi' | 'warm' | 'icy' | 'classic'
+
+export interface FireplaceDecor {
+  stocking: StockingColor
+  wall: WallColor
+  rug: RugColor
+  lights: LightStyle
+}
+
+export const DEFAULT_DECOR: FireplaceDecor = { stocking: 'red', wall: 'cream', rug: 'red', lights: 'multi' }
+
+/** `tint` multiplica la pared horneada (conserva textura y sombras); `swatch` es lo que se ve en el botón. */
+export const WALL_COLORS: { key: WallColor; label: string; tint: string | null; swatch: string }[] = [
+  { key: 'cream', label: 'Crema', tint: null, swatch: '#f1e8d8' },
+  { key: 'sage', label: 'Salvia', tint: '#c6d8c0', swatch: '#b9cdb2' },
+  { key: 'blush', label: 'Rosa empolvado', tint: '#f2cfc8', swatch: '#e9bcb3' },
+  { key: 'mist', label: 'Azul niebla', tint: '#c3d2e4', swatch: '#b0c3da' },
+  { key: 'forest', label: 'Verde bosque', tint: '#6f957b', swatch: '#4f7a5e' },
+  { key: 'wine', label: 'Vino', tint: '#b76b72', swatch: '#8f3f48' },
+]
+
+/** `hue` reemplaza el tono rojo de los cuadros conservando la luz y el tejido. */
+export const RUG_COLORS: { key: RugColor; label: string; hue: string | null; swatch: string }[] = [
+  { key: 'red', label: 'Rojo', hue: null, swatch: '#b5232f' },
+  { key: 'green', label: 'Verde pino', hue: '#1f8a4c', swatch: '#24613d' },
+  { key: 'blue', label: 'Azul marino', hue: '#2457b8', swatch: '#243f7a' },
+  { key: 'purple', label: 'Ciruela', hue: '#7a3fb0', swatch: '#5a2f78' },
+]
+
+export const LIGHT_STYLES: { key: LightStyle; label: string; colors: string[]; star: string }[] = [
+  { key: 'multi', label: 'Multicolor', colors: ['#ff5a4f', '#ffd447', '#58e08a', '#5aa9ff', '#ffa040', '#ff7ac0'], star: '#ffd25a' },
+  { key: 'warm', label: 'Cálidas', colors: ['#ffd27a', '#ffe7b0', '#ffc35c', '#fff1cf'], star: '#ffd25a' },
+  { key: 'icy', label: 'Hielo', colors: ['#8fd0ff', '#d6efff', '#6fb4ff', '#f2fbff'], star: '#cfeaff' },
+  { key: 'classic', label: 'Rojo y verde', colors: ['#ff4b4b', '#43d27a', '#ff4b4b', '#f6d36b', '#43d27a'], star: '#ffd25a' },
+]
+
+export const lightColors = (s: LightStyle) => LIGHT_STYLES.find((x) => x.key === s) ?? LIGHT_STYLES[0]!

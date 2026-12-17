@@ -89,7 +89,7 @@ const tile = (active: boolean) =>
     active ? 'border-forest bg-forest text-forest-ink shadow-soft' : 'border-transparent bg-sunken text-ink hover:border-line',
   )
 
-export function Swatch({ hex, label, active, onClick }: { hex: string; label: string; active: boolean; onClick: () => void }) {
+export function Swatch({ hex, label, active, onClick, background }: { hex: string; label: string; active: boolean; onClick: () => void; background?: string }) {
   return (
     <button
       type="button"
@@ -99,7 +99,7 @@ export function Swatch({ hex, label, active, onClick }: { hex: string; label: st
       title={label}
       className={cn('grid size-11 place-items-center rounded-full transition active:scale-95', active ? 'ring-2 ring-ink ring-offset-2 ring-offset-surface' : 'hover:scale-105')}
     >
-      <span className="size-9 rounded-full border border-black/10 shadow-inner" style={{ backgroundColor: hex }} />
+      <span className="size-9 rounded-full border border-black/10 shadow-inner" style={background ? { background } : { backgroundColor: hex }} />
     </button>
   )
 }

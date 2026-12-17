@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  deleteLetter, fetchAttachmentUrl, fetchInbox, fetchMembers, fetchSent, fetchStockingColors, saveStockingColor, sendLetter,
+  deleteLetter, fetchAttachmentUrl, fetchFireplaces, fetchInbox, fetchMembers, fetchSent, saveFireplace, sendLetter,
   type NewLetter,
 } from './api'
-import type { StockingColor } from './options'
+import { DEFAULT_DECOR, type FireplaceDecor } from './options'
 
 export const letterKeys = {
   inbox: ['letters', 'inbox'] as const,
   sent: (season: number) => ['letters', 'sent', season] as const,
   members: ['letters', 'members'] as const,
-  stockings: ['letters', 'stockings'] as const,
+  fireplaces: ['letters', 'fireplaces'] as const,
 }
 
 export const useInbox = (enabled = true) =>
@@ -21,16 +21,28 @@ export const useSentLetters = (userId: string, season: number) =>
 
 export const useClubMembers = () => useQuery({ queryKey: letterKeys.members, queryFn: fetchMembers, staleTime: 5 * 60_000 })
 
-export const useStockingColors = () => useQuery({ queryKey: letterKeys.stockings, queryFn: fetchStockingColors, staleTime: 60_000 })
+export const useFireplaces = () => useQuery({ queryKey: letterKeys.fireplaces, queryFn: fetchFireplaces, staleTime: 60_000 })
 
-export function useSaveStockingColor(userId: string) {
+/** Decoración de una sala (o la de siempre si esa persona no ha personalizado). */
+export const decorOf = (all: Record<string, FireplaceDecor> | undefined, userId: string | undefined): FireplaceDecor =>
+  (userId && all?.[userId]) || DEFAULT_DECOR
+
+/** Guarda un cambio de la decoración; la sala se actualiza al instante. */
+export function useSaveFireplace(userId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (color: StockingColor) => saveStockingColor(userId, color),
-    onMutate: async (color) => {
-      qc.setQueryData<Record<string, StockingColor>>(letterKeys.stockings, (old) => ({ ...(old ?? {}), [userId]: color }))
+    mutationFn: (patch: Partial<FireplaceDecor>) => {
+      const next = { ...decorOf(qc.getQueryData(letterKeys.fireplaces), userId), ...patch }
+      return saveFireplace(userId, next)
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: letterKeys.stockings }),
+    onMutate: async (patch) => {
+      await qc.cancelQueries({ queryKey: letterKeys.fireplaces })
+      const prev = qc.getQueryData<Record<string, FireplaceDecor>>(letterKeys.fireplaces)
+      qc.setQueryData<Record<string, FireplaceDecor>>(letterKeys.fireplaces, (old) => ({ ...(old ?? {}), [userId]: { ...decorOf(old, userId), ...patch } }))
+      return { prev }
+    },
+    onError: (_e, _p, ctx) => { if (ctx?.prev) qc.setQueryData(letterKeys.fireplaces, ctx.prev) },
+    onSettled: () => qc.invalidateQueries({ queryKey: letterKeys.fireplaces }),
   })
 }
 

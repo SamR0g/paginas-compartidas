@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, PenLine } from 'lucide-react'
 import { cn } from '@/utils/cn'
-import { useInbox, useNow, useStockingColors } from '../hooks'
+import { decorOf, useFireplaces, useInbox, useNow } from '../hooks'
 import { stockingHex } from '../options'
 import { isWritingSeason, openDateFor, opensInLabel, plural, seasonYear } from '../season'
 import { SnowLayer } from './FireplaceScene'
@@ -55,13 +55,13 @@ function MiniFireplace({ color, className }: { color: string; className?: string
 export function SeasonBanner({ userId }: { userId: string }) {
   const now = useNow(60_000)
   const inbox = useInbox(isWritingSeason(now))
-  const stockings = useStockingColors()
+  const fireplaces = useFireplaces()
   if (!isWritingSeason(now)) return null
   const season = seasonYear(now)
   const openDate = openDateFor(season)
   const opened = now >= openDate
   const mine = (inbox.data ?? []).filter((l) => l.season_year === season)
-  const color = stockingHex(stockings.data?.[userId] ?? 'red')
+  const color = stockingHex(decorOf(fireplaces.data, userId).stocking)
 
   return (
     <section aria-label="Temporada navideña" className="relative isolate overflow-hidden rounded-[1.75rem] text-[#fbf3e4] shadow-lift"
@@ -111,14 +111,14 @@ export function SeasonBanner({ userId }: { userId: string }) {
 export function FireplaceProfileCard({ userId, className }: { userId: string; className?: string }) {
   const now = useNow(60_000)
   const inbox = useInbox()
-  const stockings = useStockingColors()
+  const fireplaces = useFireplaces()
   const season = seasonYear(now)
   const writing = isWritingSeason(now)
   const mine = (inbox.data ?? []).filter((l) => l.season_year === season)
   if (!writing && (inbox.data ?? []).length === 0) return null
   const openDate = openDateFor(season)
   const opened = now >= openDate
-  const color = stockingHex(stockings.data?.[userId] ?? 'red')
+  const color = stockingHex(decorOf(fireplaces.data, userId).stocking)
 
   return (
     <Link to="/chimenea" className={cn('group relative isolate flex items-center gap-4 overflow-hidden rounded-card p-5 text-[#fbf3e4] shadow-soft transition hover:shadow-lift', className)}

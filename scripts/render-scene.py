@@ -1146,6 +1146,25 @@ with open('/home/claude/scratch/layout.json', 'w') as fh:
 print('room.webp listo', os.path.getsize(os.path.join(OUT, 'room.webp')) // 1024, 'KB')
 
 
+# ================================================================== MÁSCARAS PARA PERSONALIZAR (pared y alfombra)
+def save_mask(name, m):
+    m = np.clip(m, 0, 1)
+    out = np.dstack([np.full_like(m, 255), np.full_like(m, 255), np.full_like(m, 255), m * 255]).astype(np.uint8)
+    cv2.imwrite(os.path.join(OUT, name), out, [cv2.IMWRITE_WEBP_QUALITY, 92])
+
+
+covered = np.zeros((PH, PW), np.float32)
+for m_ in [WIN_A, breast_m, MANTEL_M, UNDER_M, CORBEL_M, PLAQUE_A, WREATH_A, GARL_A, TREE_A, GIFTS_A, HEARTH_TOP_M, HEARTH_FRONT_M, FLOOR_A, rim_m] + [pa for _, pa in plants_layers]:
+    covered = 1 - (1 - covered) * (1 - np.clip(m_, 0, 1))
+trim_rows = np.zeros((PH, PW), np.float32)
+for ya, yb in [(28, 50), (402, 416), (460, 496)]:
+    trim_rows = np.maximum(trim_rows, smooth(ya - 0.6, ya + 0.6, GY) * (1 - smooth(yb - 0.6, yb + 0.6, GY)))
+save_mask('mask-wall.webp', wall_m * (1 - covered) * (1 - trim_rows))
+redness = np.clip((plaid[..., 0] - np.maximum(plaid[..., 1], plaid[..., 2]) * 1.6) * 7, 0, 1)
+rug_cover = 1 - (1 - np.clip(FRINGE_A, 0, 1)) * (1 - np.clip(TABLE_A, 0, 1)) * (1 - np.clip(TOP_A, 0, 1))
+save_mask('mask-rug.webp', RUG_A * redness * (1 - rug_cover))
+print('máscaras listas')
+
 # ================================================================== TEXTURAS PARA LA CAPA SVG
 def small_surface(w, h, scale):
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, int(w * scale), int(h * scale))

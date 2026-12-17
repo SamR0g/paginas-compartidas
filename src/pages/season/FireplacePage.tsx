@@ -14,9 +14,9 @@ import { FireplaceScene, SCENE_TABLE_TOP, SnowLayer } from '@/features/letters/c
 import { emptyDraft, LetterComposer, OptionLabel, PanelShell, Swatch, type Draft } from '@/features/letters/components/LetterComposer'
 import { LetterReader } from '@/features/letters/components/LetterReader'
 import {
-  useClubMembers, useDeleteLetter, useInbox, useNow, useSaveStockingColor, useSendLetter, useSentLetters, useStockingColors,
+  decorOf, useClubMembers, useDeleteLetter, useFireplaces, useInbox, useNow, useSaveFireplace, useSendLetter, useSentLetters,
 } from '@/features/letters/hooks'
-import { STOCKING_COLORS, type StockingColor } from '@/features/letters/options'
+import { LIGHT_STYLES, RUG_COLORS, STOCKING_COLORS, WALL_COLORS, type FireplaceDecor, type StockingColor } from '@/features/letters/options'
 import { countdownTo, isWritingSeason, openDateFor, opensInLabel, plural, seasonYear } from '@/features/letters/season'
 import { cn } from '@/utils/cn'
 import { firstName, formatLongDate } from '@/utils/format'
@@ -38,11 +38,11 @@ export function FireplacePage() {
   const writing = isWritingSeason(now)
 
   const inbox = useInbox()
-  const stockings = useStockingColors()
+  const fireplaces = useFireplaces()
   const members = useClubMembers()
   const sent = useSentLetters(profile?.id ?? '', season)
   const send = useSendLetter(profile?.id ?? '')
-  const saveColor = useSaveStockingColor(profile?.id ?? '')
+  const saveDecor = useSaveFireplace(profile?.id ?? '')
 
   const [view, setView] = useState<View>('home')
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(profile ? firstName(profile.full_name) : ''))
@@ -90,10 +90,11 @@ export function FireplacePage() {
   const readable = useMemo(() => current.filter((l) => l.opened), [current])
 
   if (!profile) return null
-  const myColor: StockingColor = stockings.data?.[profile.id] ?? 'red'
+  const myDecor: FireplaceDecor = decorOf(fireplaces.data, profile.id)
   const composing = view === 'compose'
   const recipient = composing ? draft.recipient : null
-  const sceneColor: StockingColor = recipient ? stockings.data?.[recipient.id] ?? 'red' : myColor
+  const sceneDecor: FireplaceDecor = recipient ? decorOf(fireplaces.data, recipient.id) : myDecor
+  const stockingColors: Record<string, StockingColor> = Object.fromEntries(Object.entries(fireplaces.data ?? {}).map(([id, d]) => [id, d.stocking]))
   const showEnvelope = composing && (draft.step === 'envelope' || draft.step === 'letter')
 
   function onStocking(i: number) {
@@ -163,7 +164,10 @@ export function FireplacePage() {
           <SnowLayer count={30} className={resolved === 'dark' ? 'opacity-90' : 'opacity-100 [&>span]:bg-[#e9dcc6]'} />
           <div className="relative px-2 pb-2 pt-4 sm:px-6 sm:pt-6">
             <FireplaceScene
-              stockingColor={sceneColor}
+              stockingColor={sceneDecor.stocking}
+              wall={sceneDecor.wall}
+              rug={sceneDecor.rug}
+              lights={sceneDecor.lights}
               ownerName={recipient ? firstName(recipient.full_name) : firstName(profile.full_name)}
               year={season}
               letters={sceneLetters}
@@ -217,7 +221,7 @@ export function FireplacePage() {
               myId={profile.id}
               members={members.data}
               membersLoading={members.isLoading}
-              stockingColors={stockings.data ?? {}}
+              stockingColors={stockingColors}
               openDate={openDate}
               opened={opened}
               sending={send.isPending || flying}
@@ -238,14 +242,52 @@ export function FireplacePage() {
               }
             >
               <section>
-                <OptionLabel right={STOCKING_COLORS.find((c) => c.key === myColor)?.label}>Color de los calcetines</OptionLabel>
+                <OptionLabel right={STOCKING_COLORS.find((c) => c.key === myDecor.stocking)?.label}>Color de los calcetines</OptionLabel>
                 <div className="flex flex-wrap gap-1">
                   {STOCKING_COLORS.map((c) => (
-                    <Swatch key={c.key} hex={c.hex} label={c.label} active={myColor === c.key} onClick={() => saveColor.mutate(c.key)} />
+                    <Swatch key={c.key} hex={c.hex} label={c.label} active={myDecor.stocking === c.key} onClick={() => saveDecor.mutate({ stocking: c.key })} />
                   ))}
                 </div>
-                {saveColor.isError && <p className="mt-2 text-sm text-danger">No se pudo guardar el color.</p>}
               </section>
+              <section>
+                <OptionLabel right={WALL_COLORS.find((c) => c.key === myDecor.wall)?.label}>Pared</OptionLabel>
+                <div className="flex flex-wrap gap-1">
+                  {WALL_COLORS.map((c) => (
+                    <Swatch key={c.key} hex={c.swatch} label={c.label} active={myDecor.wall === c.key} onClick={() => saveDecor.mutate({ wall: c.key })}
+                      background={`repeating-linear-gradient(90deg, transparent 0 6px, rgb(0 0 0 / 0.12) 6px 7px, rgb(255 255 255 / 0.35) 7px 8px), ${c.swatch}`} />
+                  ))}
+                </div>
+              </section>
+              <section>
+                <OptionLabel right={RUG_COLORS.find((c) => c.key === myDecor.rug)?.label}>Alfombra</OptionLabel>
+                <div className="flex flex-wrap gap-1">
+                  {RUG_COLORS.map((c) => (
+                    <Swatch key={c.key} hex={c.swatch} label={c.label} active={myDecor.rug === c.key} onClick={() => saveDecor.mutate({ rug: c.key })}
+                      background={`repeating-linear-gradient(0deg, transparent 0 5px, rgb(0 0 0 / 0.3) 5px 9px), repeating-linear-gradient(90deg, transparent 0 5px, rgb(0 0 0 / 0.3) 5px 9px), linear-gradient(90deg, transparent 0 46%, rgb(242 201 76 / 0.8) 46% 54%, transparent 54%), ${c.swatch}`} />
+                  ))}
+                </div>
+              </section>
+              <section>
+                <OptionLabel>Foquitos</OptionLabel>
+                <div className="grid grid-cols-2 gap-2">
+                  {LIGHT_STYLES.map((l) => {
+                    const active = myDecor.lights === l.key
+                    return (
+                      <button key={l.key} type="button" aria-pressed={active} onClick={() => saveDecor.mutate({ lights: l.key })}
+                        className={cn('rounded-2xl border px-4 py-3 text-left transition active:scale-[0.98]',
+                          active ? 'border-forest bg-forest text-forest-ink shadow-soft' : 'border-transparent bg-sunken text-ink hover:border-line')}>
+                        <span className="block font-medium">{l.label}</span>
+                        <span className="mt-1.5 flex gap-1.5" aria-hidden>
+                          {l.colors.slice(0, 5).map((c, i) => (
+                            <span key={i} className="size-2.5 rounded-full" style={{ backgroundColor: c, boxShadow: `0 0 6px 1px ${c}` }} />
+                          ))}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </section>
+              {saveDecor.isError && <p className="text-sm text-danger">No se pudo guardar el cambio. Revisa tu conexión.</p>}
               <p className="text-sm text-ink-soft">
                 Tus cartas llegan a tus calcetines. Nadie, ni tú, puede leerlas ni saber quién las mandó antes del {formatLongDate(openDate)}.
               </p>

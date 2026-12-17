@@ -66,7 +66,7 @@ Android (Chrome): menú → *Instalar aplicación*. iPhone (Safari): *Compartir 
 
 Del **1 de diciembre al 6 de enero** aparece un botón de temporada en el Inicio y la tarjeta *Mi chimenea* en el Perfil (ruta `/chimenea`).
 
-- Cada integrante tiene una sala navideña con chimenea; elige el color de sus calcetines.
+- Cada integrante tiene una sala navideña con chimenea y la personaliza: color de los calcetines, de la pared, de la alfombra y de los foquitos (tabla `fireplaces`). La pared y la alfombra se recolorean en un canvas sobre la imagen horneada usando las máscaras `mask-wall.webp` y `mask-rug.webp`, así conservan su textura y sus sombras.
 - *Mandar una carta*: se elige a alguien del club, se diseña el sobre (forma, papel, color y cierre) y se escribe la carta (600 caracteres) con foto opcional y una canción **o** una nota de voz de hasta 1 minuto.
 - Las cartas se abren el **31 de diciembre a las 00:00 (Guadalajara)**. Hasta entonces la base de datos no entrega ni el texto, ni los adjuntos, ni quién la mandó (función `letters_inbox()` y políticas de Storage del bucket privado `letters`). La fecha y la temporada las pone un trigger, no el navegador.
 - Quien recibe una carta recibe un aviso sin remitente. Quien la mandó puede retirarla mientras siga sellada; quien la recibe puede borrarla ya abierta.
