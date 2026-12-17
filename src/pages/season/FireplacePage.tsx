@@ -10,7 +10,7 @@ import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/States'
 import type { SentLetter } from '@/features/letters/api'
 import { Envelope } from '@/features/letters/components/Envelope'
-import { FireplaceScene, SnowLayer } from '@/features/letters/components/FireplaceScene'
+import { FireplaceScene, SCENE_TABLE_TOP, SnowLayer } from '@/features/letters/components/FireplaceScene'
 import { emptyDraft, LetterComposer, OptionLabel, PanelShell, Swatch, type Draft } from '@/features/letters/components/LetterComposer'
 import { LetterReader } from '@/features/letters/components/LetterReader'
 import {
@@ -25,6 +25,7 @@ import { compressCover, ImageError } from '@/utils/image'
 type View = 'home' | 'compose' | 'customize'
 // Calcetín donde cae la carta k (la primera al centro). Igual que en la escena.
 const FILL_ORDER = [2, 1, 3, 0, 4]
+const TABLE_Y = SCENE_TABLE_TOP.y + 0.6
 
 export function FireplacePage() {
   const { profile } = useAuth()
@@ -176,11 +177,11 @@ export function FireplacePage() {
                   <motion.div
                     key="preview"
                     className="pointer-events-none absolute left-1/2"
-                    style={{ width: `${{ classic: 29, square: 21, long: 36, postcard: 29 }[draft.design.shape]}%` }}
-                    initial={{ opacity: 0, x: '-50%', top: '86%', y: '-92%', scale: 0.8 }}
+                    style={{ width: `${{ classic: 25, square: 18.5, long: 31, postcard: 25 }[draft.design.shape]}%` }}
+                    initial={{ opacity: 0, x: '-50%', top: `${TABLE_Y + 8}%`, y: '-90%', scale: 0.8 }}
                     animate={flying
-                      ? { opacity: [1, 1, 0], top: ['80%', '30%', '40%'], scale: [1, 0.45, 0.2], rotate: [0, -8, -12], x: '-50%', y: '-92%' }
-                      : { opacity: 1, top: '80%', scale: 1, rotate: 0, x: '-50%', y: '-92%' }}
+                      ? { opacity: [1, 1, 0], top: [`${TABLE_Y}%`, '30%', '40%'], scale: [1, 0.45, 0.2], rotate: [0, -8, -12], x: '-50%', y: '-90%' }
+                      : { opacity: 1, top: `${TABLE_Y}%`, scale: 1, rotate: 0, x: '-50%', y: '-90%' }}
                     exit={{ opacity: 0, scale: 0.8 }}
                     transition={flying ? { duration: 1.2, times: [0, 0.6, 1], ease: 'easeInOut' } : { type: 'spring', stiffness: 160, damping: 18 }}
                   >

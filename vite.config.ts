@@ -36,7 +36,7 @@ export default defineConfig({
         // Solo recursos estáticos propios. No hay runtimeCaching: ninguna respuesta de
         // Supabase (datos, fotos, firmas) entra al service worker, así que una sesión
         // cerrada no puede recuperar información protegida desde la caché.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
       },
