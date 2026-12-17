@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Trash2, X } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { DownloadImageButton } from '@/components/ui/DownloadImageButton'
+import { ImageViewer } from '@/components/ui/ImageViewer'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Spinner } from '@/components/ui/Spinner'
 import { formatDateTime, timeAgo } from '@/utils/format'
@@ -43,25 +43,26 @@ export function PhotosFeed({ userId, isStaff }: { userId: string; isStaff: boole
         {photos.data?.map((p) => <Tile key={p.id} photo={p} onOpen={(url) => setOpen({ url, photo: p })} />)}
       </div>
       {open && (
-        <div className="fixed inset-0 z-[150] flex flex-col items-center justify-center gap-3 bg-black/85 p-4" role="dialog" aria-modal="true" onClick={() => setOpen(null)}>
-          <img src={open.url} alt="Foto de la reunión" className="max-h-[78vh] max-w-full rounded-lg object-contain" onClick={(e) => e.stopPropagation()} />
-          <p className="text-center text-sm text-white/80" onClick={(e) => e.stopPropagation()}>
-            {open.photo.meeting?.title} · {open.photo.meeting && formatDateTime(open.photo.meeting.starts_at)}
-            <br />
-            Subida por {open.photo.uploader?.full_name ?? 'un integrante'} {timeAgo(open.photo.created_at)}
-          </p>
-          <div className="absolute right-4 top-4 flex gap-2">
-            <DownloadImageButton url={open.url} name="foto-reunion" />
-            {(open.photo.uploaded_by === userId || isStaff) && (
-              <button type="button" aria-label="Eliminar foto" disabled={remove.isPending} onClick={(e) => { e.stopPropagation(); remove.mutate(open.photo, { onSuccess: () => setOpen(null) }) }} className="grid size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-danger">
+        <ImageViewer
+          images={[open.url]}
+          index={0}
+          onClose={() => setOpen(null)}
+          name="foto-reunion"
+          caption={
+            <>
+              {open.photo.meeting?.title} · {open.photo.meeting && formatDateTime(open.photo.meeting.starts_at)}
+              <br />
+              Subida por {open.photo.uploader?.full_name ?? 'un integrante'} {timeAgo(open.photo.created_at)}
+            </>
+          }
+          actions={
+            open.photo.uploaded_by === userId || isStaff ? (
+              <button type="button" aria-label="Eliminar foto" disabled={remove.isPending} onClick={() => remove.mutate(open.photo, { onSuccess: () => setOpen(null) })} className="grid size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-danger">
                 <Trash2 className="size-5" aria-hidden />
               </button>
-            )}
-            <button type="button" aria-label="Cerrar" onClick={() => setOpen(null)} className="grid size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25">
-              <X className="size-5" aria-hidden />
-            </button>
-          </div>
-        </div>
+            ) : null
+          }
+        />
       )}
     </>
   )

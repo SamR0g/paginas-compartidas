@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { ImagePlus, Trash2, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { DownloadImageButton } from '@/components/ui/DownloadImageButton'
+import { ImageViewer } from '@/components/ui/ImageViewer'
 import { Alert } from '@/components/ui/Alert'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
@@ -35,15 +35,7 @@ function CommentRow({ comment, canDelete, onDelete }: { comment: PostComment; ca
             <img src={imageUrl} alt="Imagen del comentario" loading="lazy" className="max-h-64 rounded-lg object-cover" />
           </button>
         )}
-        {zoom && imageUrl && (
-          <div className="fixed inset-0 z-[150] grid place-items-center bg-black/85 p-4" role="dialog" aria-modal="true" onClick={() => setZoom(false)}>
-            <img src={imageUrl} alt="Imagen del comentario" className="max-h-[85vh] max-w-full rounded-lg object-contain" />
-            <div className="absolute right-4 top-4 flex gap-2">
-              <DownloadImageButton url={imageUrl} name="imagen-comentario" />
-              <button type="button" aria-label="Cerrar" className="grid size-11 place-items-center rounded-full bg-white/15 text-white"><X className="size-5" aria-hidden /></button>
-            </div>
-          </div>
-        )}
+        {zoom && imageUrl && <ImageViewer images={[imageUrl]} index={0} onClose={() => setZoom(false)} name="imagen-comentario" />}
       </div>
       {canDelete && (
         <button type="button" aria-label="Eliminar comentario" onClick={onDelete} className="grid size-9 place-items-center self-start rounded-full text-ink-soft hover:bg-danger-soft hover:text-danger">
