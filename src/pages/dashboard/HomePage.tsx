@@ -5,8 +5,6 @@ import { useAuth } from '@/app/providers/AuthProvider'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { Spinner } from '@/components/ui/Spinner'
-import { PostCard } from '@/features/community/components/PostCard'
-import { useFeed } from '@/features/community/hooks'
 import { Feed } from '@/features/community/components/Feed'
 import { summarizeShelf } from '@/features/dashboard/summary'
 import { useAnnouncements, useMeetings, usePolls, useReadingNow } from '@/features/club/hooks'
@@ -50,7 +48,6 @@ export function HomePage() {
   const polls = usePolls()
   const challenges = useChallenges()
   const readingNow = useReadingNow()
-  const feed = useFeed(userId)
   const badges = useBadges(userId)
   const days = useProgressDays(userId)
   if (!profile) return null
@@ -61,7 +58,6 @@ export function HomePage() {
   const next = splitMeetings(meetings.data ?? []).upcoming[0]
   const openPolls = (polls.data ?? []).filter((p) => pollState(p) === 'open')
   const activeChallenges = (challenges.data ?? []).filter((c) => challengeStatus(c, today) === 'active')
-  const recent = (feed.data?.pages[0] ?? []).slice(0, 3)
   const streak = currentStreak(days.data ?? [], today)
   const loggedToday = (days.data ?? []).includes(today)
   const earnedCount = badges.data?.length ?? 0
@@ -257,21 +253,7 @@ export function HomePage() {
         </aside>
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
       <Section title="Actividad reciente" to="/comunidad">
-        {/* Celular: todo el feed, con "Ver más". Escritorio: las 3 publicaciones más recientes. */}
-        <div className="lg:hidden">
-          <Feed userId={profile.id} isStaff={isStaff} />
-        </div>
-        <div className="hidden lg:block">
-        {feed.isLoading ? <Spinner /> : recent.length === 0 ? (
-          <p className="text-sm text-ink-soft">Aún no hay publicaciones. <Link to="/comunidad" className="text-forest underline underline-offset-4">Escribe la primera</Link>.</p>
-        ) : (
-          <div className="space-y-4">
-            {recent.map((post) => (
-              <PostCard key={post.id} post={post} userId={profile.id} isStaff={isStaff} mine={post.book_id ? (() => { const e = shelf.data?.find((x) => x.book_id === post.book_id); return e ? { status: e.status, current_page: e.current_page } : undefined })() : undefined} />
-            ))}
-          </div>
-        )}
-      </div>
+        <Feed userId={profile.id} isStaff={isStaff} />
       </Section>
         </div>
       </div>
