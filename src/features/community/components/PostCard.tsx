@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useAvatarUrl } from '@/features/profile/hooks'
 import { useDeletePost, useToggleLike } from '../hooks'
 import { Comments } from './Comments'
+import { LikesSummary } from './LikesSummary'
 import { PostImages } from './PostImages'
 import { EditPostForm } from './EditPostForm'
 import { spoilerState, type MyBookProgress } from '../spoilers'
@@ -94,6 +95,8 @@ export function PostCard({ post, userId, isStaff, mine }: { post: Post; userId: 
       )}
       {showText && post.image_paths.length > 0 && <PostImages paths={post.image_paths} />}
       {post.meeting_id && <PhotoStrip meetingId={post.meeting_id} authorId={post.author_id} />}
+
+      <LikesSummary postId={post.id} total={post.like_count} userId={userId} likedByMe={post.liked_by_me} />
 
       <footer className="flex items-center gap-2">
         <button

@@ -1,11 +1,12 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { compressCover } from '@/utils/image'
-import { PAGE_SIZE, addComment, fetchCommentImageUrl, createPost, deleteComment, deletePost, fetchComments, fetchFeed, fetchPostImageUrls, setLike, updatePost, type NewPost, type PostEdit } from './api'
+import { PAGE_SIZE, addComment, fetchCommentImageUrl, createPost, deleteComment, deletePost, fetchComments, fetchFeed, fetchPostImageUrls, fetchPostLikers, setLike, updatePost, type NewPost, type PostEdit } from './api'
 import type { Post, PostCategory } from '@/types'
 
 export const communityKeys = {
   feed: (bookId?: string, category?: PostCategory) => ['feed', bookId ?? 'all', category ?? 'all'] as const,
   comments: (postId: string) => ['comments', postId] as const,
+  likers: (postId: string) => ['likers', postId] as const,
 }
 
 export function useFeed(userId: string, bookId?: string, category?: PostCategory) {
@@ -53,8 +54,12 @@ export function useToggleLike(userId: string) {
       )
     },
     onError: () => qc.invalidateQueries({ queryKey: ['feed'] }),
+    onSettled: (_d, _e, { postId }) => qc.invalidateQueries({ queryKey: communityKeys.likers(postId) }),
   })
 }
+
+export const usePostLikers = (postId: string, enabled: boolean) =>
+  useQuery({ queryKey: communityKeys.likers(postId), queryFn: () => fetchPostLikers(postId), enabled, staleTime: 60_000 })
 
 export const useComments = (postId: string, enabled: boolean) =>
   useQuery({ queryKey: communityKeys.comments(postId), queryFn: () => fetchComments(postId), enabled })

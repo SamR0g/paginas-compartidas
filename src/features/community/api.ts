@@ -93,6 +93,22 @@ export async function setLike(postId: string, userId: string, like: boolean): Pr
   }
 }
 
+export interface PostLiker {
+  created_at: string
+  user: { id: string; full_name: string; username: string | null; avatar_path: string | null } | null
+}
+
+/** Quién le dio me gusta a una publicación (lo más reciente primero). */
+export async function fetchPostLikers(postId: string): Promise<PostLiker[]> {
+  const { data, error } = await supabase
+    .from('post_likes')
+    .select('created_at, user:profiles!user_id(id, full_name, username, avatar_path)')
+    .eq('post_id', postId)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data as unknown as PostLiker[]
+}
+
 export async function fetchComments(postId: string): Promise<PostComment[]> {
   const { data, error } = await supabase
     .from('post_comments')
