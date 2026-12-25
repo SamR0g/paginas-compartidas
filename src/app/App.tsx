@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router-dom'
 import { AuthProvider } from './providers/AuthProvider'
 import { ThemeProvider } from './providers/ThemeProvider'
 import { router } from './router'
+import { UpdateToast } from './UpdateToast'
 
 export function App() {
   const [queryClient] = useState(
@@ -23,6 +24,7 @@ export function App() {
         <MotionConfig reducedMotion="user">
           <AuthProvider>
             <RouterProvider router={router} />
+            <UpdateToast />
           </AuthProvider>
         </MotionConfig>
       </QueryClientProvider>

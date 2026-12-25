@@ -5,10 +5,20 @@ import { AppLayout } from './layouts/AppLayout'
 import { DemoLayout } from '@/pages/demo/DemoLayout'
 import { AuthLayout } from './layouts/AuthLayout'
 import { RedirectIfSignedIn, RequireAuth, RequireOnboarded, RequireRole } from './guards/guards'
+import { RouteError } from './RouteError'
+import { applyUpdateIfPending, isChunkLoadError, reloadOnce } from './updates'
 
 /** Carga diferida por página: el primer pintado solo descarga lo necesario. */
 const page = <T extends Record<string, unknown>>(load: () => Promise<T>, name: keyof T): RouteObject['lazy'] =>
-  async () => ({ Component: (await load())[name] as React.ComponentType })
+  async () => {
+    try {
+      return { Component: (await load())[name] as React.ComponentType }
+    } catch (error) {
+      // Archivo de una versión anterior que ya no existe: recargar trae la versión nueva.
+      if (isChunkLoadError(error) && reloadOnce()) return new Promise<never>(() => {})
+      throw error
+    }
+  }
 
 const routes: RouteObject[] = [
   {
@@ -88,4 +98,13 @@ const routes: RouteObject[] = [
 ]
 
 // HydrateFallback: pantalla de carga mientras se descarga la primera página (carga diferida).
-export const router = createBrowserRouter([{ HydrateFallback: FullScreenLoader, children: routes }])
+export const router = createBrowserRouter([{ HydrateFallback: FullScreenLoader, errorElement: <RouteError />, children: routes }])
+
+// Al cambiar de página es un buen momento para aplicar una versión nueva (no interrumpe lo que se escribe).
+let lastPath = router.state.location.pathname
+router.subscribe((state) => {
+  if (state.navigation.state === 'idle' && state.location.pathname !== lastPath) {
+    lastPath = state.location.pathname
+    applyUpdateIfPending()
+  }
+})
