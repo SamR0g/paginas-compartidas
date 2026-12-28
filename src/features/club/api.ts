@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client'
+import { imageExt, imageType } from '@/utils/image'
 import type { Announcement, AttendanceStatus, Meeting, Poll } from '@/types'
 
 // ---------------------------------------------------------------- anuncios
@@ -18,8 +19,8 @@ export async function fetchAnnouncements(limit = 20): Promise<Announcement[]> {
 const ANNOUNCEMENT_IMAGES = 'announcement-images'
 
 async function uploadAnnouncementImage(userId: string, image: Blob): Promise<string> {
-  const path = `${userId}/${crypto.randomUUID()}.webp`
-  const { error } = await supabase.storage.from(ANNOUNCEMENT_IMAGES).upload(path, image, { contentType: 'image/webp', upsert: false })
+  const path = `${userId}/${crypto.randomUUID()}.${imageExt(image)}`
+  const { error } = await supabase.storage.from(ANNOUNCEMENT_IMAGES).upload(path, image, { contentType: imageType(image), upsert: false })
   if (error) throw error
   return path
 }
@@ -196,8 +197,8 @@ export async function fetchMeetingPhotos(meetingIds: string[]): Promise<MeetingP
 }
 
 export async function uploadMeetingPhoto(meetingId: string, userId: string, blob: Blob): Promise<void> {
-  const path = `${meetingId}/${crypto.randomUUID()}.webp`
-  const { error: upErr } = await supabase.storage.from('meeting-photos').upload(path, blob, { contentType: 'image/webp', upsert: false })
+  const path = `${meetingId}/${crypto.randomUUID()}.${imageExt(blob)}`
+  const { error: upErr } = await supabase.storage.from('meeting-photos').upload(path, blob, { contentType: imageType(blob), upsert: false })
   if (upErr) throw upErr
   const { error } = await supabase.from('meeting_photos').insert({ meeting_id: meetingId, uploaded_by: userId, path })
   if (error) {

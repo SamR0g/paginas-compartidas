@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client'
+import { imageExt, imageType } from '@/utils/image'
 import type { Post, PostCategory, PostComment, PostKind } from '@/types'
 
 export const PAGE_SIZE = 15
@@ -57,8 +58,8 @@ export async function createPost(authorId: string, { images = [], ...post }: New
   const uploaded: string[] = []
   try {
     for (const img of images) {
-      const path = `${authorId}/${crypto.randomUUID()}.webp`
-      const { error: upErr } = await supabase.storage.from(POST_IMAGES).upload(path, img, { contentType: 'image/webp', upsert: false })
+      const path = `${authorId}/${crypto.randomUUID()}.${imageExt(img)}`
+      const { error: upErr } = await supabase.storage.from(POST_IMAGES).upload(path, img, { contentType: imageType(img), upsert: false })
       if (upErr) throw upErr
       uploaded.push(path)
     }
@@ -124,8 +125,8 @@ export async function fetchComments(postId: string): Promise<PostComment[]> {
 export async function addComment(postId: string, authorId: string, body: string, image?: Blob | null): Promise<void> {
   let image_path: string | null = null
   if (image) {
-    image_path = `${authorId}/${crypto.randomUUID()}.webp`
-    const { error: upErr } = await supabase.storage.from('comment-images').upload(image_path, image, { contentType: 'image/webp', upsert: false })
+    image_path = `${authorId}/${crypto.randomUUID()}.${imageExt(image)}`
+    const { error: upErr } = await supabase.storage.from('comment-images').upload(image_path, image, { contentType: imageType(image), upsert: false })
     if (upErr) throw upErr
   }
   const { error } = await supabase.from('post_comments').insert({ post_id: postId, author_id: authorId, body, image_path })
@@ -166,8 +167,8 @@ export async function updatePost(
   try {
     if (photos) {
       for (const img of photos.added) {
-        const path = `${photos.userId}/${crypto.randomUUID()}.webp`
-        const { error: upErr } = await supabase.storage.from(POST_IMAGES).upload(path, img, { contentType: 'image/webp', upsert: false })
+        const path = `${photos.userId}/${crypto.randomUUID()}.${imageExt(img)}`
+        const { error: upErr } = await supabase.storage.from(POST_IMAGES).upload(path, img, { contentType: imageType(img), upsert: false })
         if (upErr) throw upErr
         uploaded.push(path)
       }

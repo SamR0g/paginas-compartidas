@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client'
+import { imageExt, imageType } from '@/utils/image'
 import type { Profile } from '@/types'
 import type { ProfileFormValues } from './schema'
 
@@ -49,10 +50,10 @@ export async function updateProfile(
 /** Sube un avatar ya comprimido a la carpeta del usuario y lo registra en el perfil. */
 export async function replaceAvatar(userId: string, blob: Blob, previousPath: string | null): Promise<string> {
   // Nombre nuevo en cada subida: evita servir una versión vieja desde cachés.
-  const path = `${userId}/avatar-${Date.now()}.webp`
+  const path = `${userId}/avatar-${Date.now()}.${imageExt(blob)}`
   const { error: uploadError } = await supabase.storage
     .from('avatars')
-    .upload(path, blob, { contentType: 'image/webp', upsert: false })
+    .upload(path, blob, { contentType: imageType(blob), upsert: false })
   if (uploadError) throw uploadError
 
   const { error: updateError } = await supabase.from('profiles').update({ avatar_path: path }).eq('id', userId)

@@ -1,7 +1,7 @@
 import { supabase } from '@/integrations/supabase/client'
 import type { Book, ReadingStatus, UserBook } from '@/types'
 import { fetchOpenLibraryDescription, type BookDraft } from './google'
-import { compressCover } from '@/utils/image'
+import { compressCover, imageExt, imageType } from '@/utils/image'
 import { todayISO } from '@/utils/format'
 import { clampPage, statusAfterProgress } from './progress'
 
@@ -57,10 +57,11 @@ export async function addBookToCatalog(
   // Portada propia: se sube antes de insertar y se borra si el libro no llega a guardarse.
   let uploadedPath: string | null = null
   if (coverFile) {
-    uploadedPath = `${userId}/${crypto.randomUUID()}.webp`
+    const blob = await compressCover(coverFile)
+    uploadedPath = `${userId}/${crypto.randomUUID()}.${imageExt(blob)}`
     const { error: uploadError } = await supabase.storage
       .from('book-covers')
-      .upload(uploadedPath, await compressCover(coverFile), { contentType: 'image/webp', upsert: false })
+      .upload(uploadedPath, blob, { contentType: imageType(blob), upsert: false })
     if (uploadError) throw uploadError
     toInsert = { ...toInsert, cover_url: supabase.storage.from('book-covers').getPublicUrl(uploadedPath).data.publicUrl }
   }
@@ -225,10 +226,11 @@ export async function updateBook(id: string, edit: BookEdit, cover?: { file: Fil
   let uploadedPath: string | null = null
   const patch: Record<string, unknown> = { ...edit }
   if (cover) {
-    uploadedPath = `${cover.userId}/${crypto.randomUUID()}.webp`
+    const blob = await compressCover(cover.file)
+    uploadedPath = `${cover.userId}/${crypto.randomUUID()}.${imageExt(blob)}`
     const { error: uploadError } = await supabase.storage
       .from('book-covers')
-      .upload(uploadedPath, await compressCover(cover.file), { contentType: 'image/webp', upsert: false })
+      .upload(uploadedPath, blob, { contentType: imageType(blob), upsert: false })
     if (uploadError) throw uploadError
     patch.cover_url = supabase.storage.from('book-covers').getPublicUrl(uploadedPath).data.publicUrl
   }

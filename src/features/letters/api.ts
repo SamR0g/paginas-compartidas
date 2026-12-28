@@ -107,7 +107,7 @@ export interface NewLetter {
 
 const baseType = (blob: Blob) => blob.type.split(';')[0] || 'application/octet-stream'
 const extFor = (type: string) =>
-  ({ 'image/webp': 'webp', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/aac': 'aac' })[type] ?? 'bin'
+  ({ 'image/webp': 'webp', 'image/jpeg': 'jpg', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/aac': 'aac' })[type] ?? 'bin'
 
 async function upload(userId: string, blob: Blob): Promise<string> {
   const type = baseType(blob)
