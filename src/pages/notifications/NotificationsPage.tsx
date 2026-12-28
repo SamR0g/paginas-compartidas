@@ -5,6 +5,7 @@ import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Spinner } from '@/components/ui/Spinner'
 import { describeNotification } from '@/features/notifications/describe'
 import { useClearNotifications, useMarkRead, useNotifications } from '@/features/notifications/hooks'
+import { PushCard } from '@/features/push/PushCard'
 import { cn } from '@/utils/cn'
 import { timeAgo } from '@/utils/format'
 
@@ -34,6 +35,8 @@ export function NotificationsPage() {
           </div>
         )}
       </header>
+
+      <PushCard userId={profile.id} />
 
       {list.isLoading ? (
         <Spinner />

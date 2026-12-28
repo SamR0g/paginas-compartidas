@@ -62,6 +62,13 @@ Sube el repositorio a GitHub, impórtalo en Vercel y agrega las dos variables `V
 
 Android (Chrome): menú → *Instalar aplicación*. iPhone (Safari): *Compartir → Agregar a pantalla de inicio*.
 
+## Notificaciones push
+
+- Cada quien las activa por dispositivo en **Notificaciones** (o con la invitación del inicio). En iPhone/iPad primero hay que agregar la app a la pantalla de inicio (iOS 16.4+).
+- Al crearse una notificación, el trigger `notifications_push` llama con `pg_net` a la Edge Function `send-push`, que manda el aviso a todos los dispositivos de esa persona con Web Push y borra las suscripciones que ya no existen.
+- Las llaves VAPID y el secreto del webhook están en **Supabase Vault** (`push_vapid_public`, `push_vapid_private`, `push_hook_secret`, `push_function_url`), no en el repositorio. La llave pública también está en `src/features/push/push.ts`.
+- El service worker muestra la notificación y abre la app en la página correcta (`public/push-sw.js`).
+
 ## Temporada navideña: la chimenea
 
 Del **1 de diciembre al 6 de enero** aparece un botón de temporada en el Inicio y la tarjeta *Mi chimenea* en el Perfil (ruta `/chimenea`).

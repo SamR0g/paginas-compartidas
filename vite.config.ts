@@ -33,6 +33,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Recibe y muestra las notificaciones push (public/push-sw.js).
+        importScripts: ['push-sw.js'],
         // Solo recursos estáticos propios. No hay runtimeCaching: ninguna respuesta de
         // Supabase (datos, fotos, firmas) entra al service worker, así que una sesión
         // cerrada no puede recuperar información protegida desde la caché.
