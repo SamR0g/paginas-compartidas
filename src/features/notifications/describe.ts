@@ -10,6 +10,10 @@ export function describeNotification(n: AppNotification): { text: string; to: st
       return { text: n.book ? `${who} publicó sobre «${n.book.title}»` : `${who} publicó en la comunidad`, to: n.book_id ? `/libros/${n.book_id}` : '/comunidad' }
     case 'comment':
       return { text: `${who} comentó tu publicación`, to: '/comunidad' }
+    case 'reply':
+      return { text: `${who} respondió a tu comentario`, to: '/comunidad' }
+    case 'comment_like':
+      return { text: `A ${who} le gustó tu comentario`, to: '/comunidad' }
     case 'like':
       return { text: `A ${who} le gustó tu publicación`, to: '/comunidad' }
     case 'progress_shared':

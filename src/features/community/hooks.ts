@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { compressCover } from '@/utils/image'
-import { PAGE_SIZE, addComment, fetchCommentImageUrl, createPost, deleteComment, deletePost, fetchComments, fetchFeed, fetchPostImageUrls, fetchPostLikers, setLike, updatePost, type NewPost, type PostEdit } from './api'
-import type { Post, PostCategory } from '@/types'
+import { PAGE_SIZE, addComment, fetchCommentImageUrl, createPost, deleteComment, deletePost, fetchComments, fetchFeed, fetchPostImageUrls, fetchPostLikers, setCommentLike, setLike, updatePost, type NewPost, type PostEdit } from './api'
+import type { Post, PostCategory, PostComment } from '@/types'
 
 export const communityKeys = {
   feed: (bookId?: string, category?: PostCategory) => ['feed', bookId ?? 'all', category ?? 'all'] as const,
@@ -67,11 +67,34 @@ export const useComments = (postId: string, enabled: boolean) =>
 export function useAddComment(userId: string, postId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (v: { body: string; image?: File | null }) => (async () => addComment(postId, userId, v.body, v.image ? await compressCover(v.image, 1600, 0.82) : null))(),
+    mutationFn: (v: { body: string; image?: File | null; parentId?: string | null }) =>
+      (async () => addComment(postId, userId, v.body, v.image ? await compressCover(v.image, 1600, 0.82) : null, v.parentId))(),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: communityKeys.comments(postId) })
       void qc.invalidateQueries({ queryKey: ['feed'] })
     },
+  })
+}
+
+/** Me gusta en un comentario, con cambio inmediato en pantalla. */
+export function useCommentLike(postId: string, me: { id: string; full_name: string; username: string | null; avatar_path: string | null }) {
+  const qc = useQueryClient()
+  const key = communityKeys.comments(postId)
+  return useMutation({
+    mutationFn: ({ commentId, liked }: { commentId: string; liked: boolean }) => setCommentLike(commentId, me.id, liked),
+    onMutate: async ({ commentId, liked }) => {
+      await qc.cancelQueries({ queryKey: key })
+      const prev = qc.getQueryData<PostComment[]>(key)
+      qc.setQueryData<PostComment[]>(key, (old) => old?.map((c) => c.id !== commentId ? c : {
+        ...c,
+        likes: liked
+          ? [...c.likes.filter((l) => l.user?.id !== me.id), { created_at: new Date().toISOString(), user: me }]
+          : c.likes.filter((l) => l.user?.id !== me.id),
+      }))
+      return { prev }
+    },
+    onError: (_e, _v, ctx) => { if (ctx?.prev) qc.setQueryData(key, ctx.prev) },
+    onSettled: () => qc.invalidateQueries({ queryKey: key }),
   })
 }
 

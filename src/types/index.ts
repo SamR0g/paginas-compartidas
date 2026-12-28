@@ -114,10 +114,13 @@ export interface PostComment {
   body: string
   image_path: string | null
   created_at: string
+  /** Comentario principal al que responde (null si es principal). */
+  parent_id: string | null
   author: Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_path'> | null
+  likes: { created_at: string; user: Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_path'> | null }[]
 }
 
-export type NotificationType = 'post' | 'comment' | 'like' | 'progress_shared' | 'badge' | 'challenge' | 'announcement' | 'meeting' | 'poll' | 'letter'
+export type NotificationType = 'post' | 'comment' | 'like' | 'progress_shared' | 'badge' | 'challenge' | 'announcement' | 'meeting' | 'poll' | 'letter' | 'reply' | 'comment_like'
 
 export interface AppNotification {
   id: string

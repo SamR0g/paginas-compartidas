@@ -30,6 +30,8 @@ function describe(n: Row): { title: string; body: string; url: string } {
   switch (n.type) {
     case 'post': return t('Nueva publicación', n.book ? `${who} publicó sobre «${n.book.title}»` : `${who} publicó en la comunidad`, n.book_id ? `/libros/${n.book_id}` : '/comunidad')
     case 'comment': return t('Nuevo comentario', `${who} comentó tu publicación`, '/comunidad')
+    case 'reply': return t('Nueva respuesta 💬', `${who} respondió a tu comentario`, '/comunidad')
+    case 'comment_like': return t('Me gusta ❤️', `A ${who} le gustó tu comentario`, '/comunidad')
     case 'like': return t('Me gusta ❤️', `A ${who} le gustó tu publicación`, '/comunidad')
     case 'progress_shared': return t('Avance de lectura', `${who} compartió su avance${n.book ? ` en «${n.book.title}»` : ''}`, n.book_id ? `/libros/${n.book_id}` : '/libros')
     case 'badge': return t('¡Nueva insignia! 🏅', n.badge_key && BADGES[n.badge_key] ? `Ganaste la insignia «${BADGES[n.badge_key]}»` : 'Ganaste una insignia', '/pasaporte')

@@ -62,18 +62,53 @@ function LikerRow({ liker, isMe, onNavigate }: { liker: PostLiker; isMe: boolean
   )
 }
 
-/** Avatares y frase de quién dio me gusta; al tocarla se abre la lista completa. */
-export function LikesSummary({ postId, total, userId, likedByMe }: { postId: string; total: number; userId: string; likedByMe: boolean }) {
-  const [open, setOpen] = useState(false)
-  const likers = usePostLikers(postId, total > 0)
+/** Lista completa de quién dio me gusta (publicaciones y comentarios). */
+export function LikersDialog({ open, onClose, total, likers, loading = false, error = false, userId }: {
+  open: boolean; onClose: () => void; total: number; likers: PostLiker[]; loading?: boolean; error?: boolean; userId: string
+}) {
   const ref = useRef<HTMLDialogElement>(null)
-
   useEffect(() => {
     const d = ref.current
     if (!d) return
     if (open && !d.open) d.showModal()
     if (!open && d.open) d.close()
   }, [open])
+  const setOpen = (v: boolean) => { if (!v) onClose() }
+  const list = likers
+  const likersState = { isLoading: loading, isError: error }
+  return (
+      <dialog
+        ref={ref}
+        onCancel={(e) => { e.preventDefault(); setOpen(false) }}
+        onClick={(e) => { if (e.target === e.currentTarget) setOpen(false) }}
+        className="m-auto max-h-[min(80dvh,36rem)] w-[min(92vw,26rem)] overflow-hidden rounded-card border border-line bg-surface p-0 text-ink shadow-lift backdrop:bg-black/50"
+      >
+        <div className="flex max-h-[min(80dvh,36rem)] flex-col">
+          <div className="flex items-center gap-3 border-b border-line px-5 py-4">
+            <span className="grid size-8 place-items-center rounded-full bg-danger text-white"><Heart className="size-4 fill-current" aria-hidden /></span>
+            <h2 className="flex-1 font-serif text-xl">Les gusta <span className="text-base text-ink-soft">· {total}</span></h2>
+            <button type="button" aria-label="Cerrar" onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full hover:bg-sunken">
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
+            {likersState.isLoading ? (
+              <div className="grid place-items-center py-10"><Spinner /></div>
+            ) : likersState.isError ? (
+              <p className="px-3 py-8 text-center text-sm text-danger">No se pudo cargar la lista.</p>
+            ) : (
+              <ul>{list.map((l) => <LikerRow key={l.user?.id ?? l.created_at} liker={l} isMe={l.user?.id === userId} onNavigate={() => setOpen(false)} />)}</ul>
+            )}
+          </div>
+        </div>
+      </dialog>
+  )
+}
+
+/** Avatares y frase de quién dio me gusta; al tocarla se abre la lista completa. */
+export function LikesSummary({ postId, total, userId, likedByMe }: { postId: string; total: number; userId: string; likedByMe: boolean }) {
+  const [open, setOpen] = useState(false)
+  const likers = usePostLikers(postId, total > 0)
 
   if (total === 0) return null
   const list = likers.data ?? []
@@ -99,31 +134,7 @@ export function LikesSummary({ postId, total, userId, likedByMe }: { postId: str
         </span>
       </button>
 
-      <dialog
-        ref={ref}
-        onCancel={(e) => { e.preventDefault(); setOpen(false) }}
-        onClick={(e) => { if (e.target === e.currentTarget) setOpen(false) }}
-        className="m-auto max-h-[min(80dvh,36rem)] w-[min(92vw,26rem)] overflow-hidden rounded-card border border-line bg-surface p-0 text-ink shadow-lift backdrop:bg-black/50"
-      >
-        <div className="flex max-h-[min(80dvh,36rem)] flex-col">
-          <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-            <span className="grid size-8 place-items-center rounded-full bg-danger text-white"><Heart className="size-4 fill-current" aria-hidden /></span>
-            <h2 className="flex-1 font-serif text-xl">Les gusta <span className="text-base text-ink-soft">· {total}</span></h2>
-            <button type="button" aria-label="Cerrar" onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full hover:bg-sunken">
-              <X className="size-5" aria-hidden />
-            </button>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
-            {likers.isLoading ? (
-              <div className="grid place-items-center py-10"><Spinner /></div>
-            ) : likers.isError ? (
-              <p className="px-3 py-8 text-center text-sm text-danger">No se pudo cargar la lista.</p>
-            ) : (
-              <ul>{list.map((l) => <LikerRow key={l.user?.id ?? l.created_at} liker={l} isMe={l.user?.id === userId} onNavigate={() => setOpen(false)} />)}</ul>
-            )}
-          </div>
-        </div>
-      </dialog>
+      <LikersDialog open={open} onClose={() => setOpen(false)} total={total} likers={list} loading={likers.isLoading} error={likers.isError} userId={userId} />
     </>
   )
 }

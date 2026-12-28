@@ -113,7 +113,7 @@ export async function fetchPostLikers(postId: string): Promise<PostLiker[]> {
 export async function fetchComments(postId: string): Promise<PostComment[]> {
   const { data, error } = await supabase
     .from('post_comments')
-    .select('id, post_id, author_id, body, image_path, created_at, author:profiles!author_id(id, full_name, username, avatar_path)')
+    .select('id, post_id, author_id, body, image_path, created_at, parent_id, author:profiles!author_id(id, full_name, username, avatar_path), likes:post_comment_likes(created_at, user:profiles!user_id(id, full_name, username, avatar_path))')
     .eq('post_id', postId)
     .order('created_at', { ascending: true })
     .limit(200)
@@ -122,18 +122,25 @@ export async function fetchComments(postId: string): Promise<PostComment[]> {
 }
 
 /** Comenta con texto, imagen o ambos. La imagen (ya comprimida) va al bucket privado en la carpeta de quien comenta. */
-export async function addComment(postId: string, authorId: string, body: string, image?: Blob | null): Promise<void> {
+export async function addComment(postId: string, authorId: string, body: string, image?: Blob | null, parentId?: string | null): Promise<void> {
   let image_path: string | null = null
   if (image) {
     image_path = `${authorId}/${crypto.randomUUID()}.${imageExt(image)}`
     const { error: upErr } = await supabase.storage.from('comment-images').upload(image_path, image, { contentType: imageType(image), upsert: false })
     if (upErr) throw upErr
   }
-  const { error } = await supabase.from('post_comments').insert({ post_id: postId, author_id: authorId, body, image_path })
+  const { error } = await supabase.from('post_comments').insert({ post_id: postId, author_id: authorId, body, image_path, parent_id: parentId ?? null })
   if (error) {
     if (image_path) await supabase.storage.from('comment-images').remove([image_path])
     throw error
   }
+}
+
+export async function setCommentLike(commentId: string, userId: string, liked: boolean): Promise<void> {
+  const { error } = liked
+    ? await supabase.from('post_comment_likes').insert({ comment_id: commentId, user_id: userId })
+    : await supabase.from('post_comment_likes').delete().eq('comment_id', commentId).eq('user_id', userId)
+  if (error && error.code !== '23505') throw error
 }
 
 export async function deleteComment(id: string, imagePath?: string | null): Promise<void> {
