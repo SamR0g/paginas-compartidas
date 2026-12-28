@@ -59,8 +59,8 @@ export function SeasonBanner({ userId }: { userId: string }) {
   if (!isWritingSeason(now)) return null
   const season = seasonYear(now)
   const openDate = openDateFor(season)
-  const opened = now >= openDate
   const mine = (inbox.data ?? []).filter((l) => l.season_year === season)
+  const opened = now >= openDate || mine.some((l) => l.opened)
   const color = stockingHex(decorOf(fireplaces.data, userId).stocking)
 
   return (
@@ -117,7 +117,7 @@ export function FireplaceProfileCard({ userId, className }: { userId: string; cl
   const mine = (inbox.data ?? []).filter((l) => l.season_year === season)
   if (!writing && (inbox.data ?? []).length === 0) return null
   const openDate = openDateFor(season)
-  const opened = now >= openDate
+  const opened = now >= openDate || mine.some((l) => l.opened)
   const color = stockingHex(decorOf(fireplaces.data, userId).stocking)
 
   return (

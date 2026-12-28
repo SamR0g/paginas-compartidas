@@ -88,6 +88,8 @@ export function FireplacePage() {
   }, [needsRefresh, inboxFetching, refetchInbox])
   const past = useMemo(() => (inbox.data ?? []).filter((l) => l.season_year < season && l.opened), [inbox.data, season])
   const readable = useMemo(() => current.filter((l) => l.opened), [current])
+  // La base de datos decide: normalmente el 31, antes si la persona tiene acceso anticipado.
+  const mineOpen = opened || current.some((l) => l.opened)
 
   if (!profile) return null
   const myDecor: FireplaceDecor = decorOf(fireplaces.data, profile.id)
@@ -299,7 +301,7 @@ export function FireplacePage() {
               onRetry={() => void inbox.refetch()}
               count={current.length}
               readableCount={readable.length}
-              opened={opened}
+              opened={mineOpen}
               writing={writing}
               openDate={openDate}
               now={now}
