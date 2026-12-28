@@ -64,7 +64,7 @@ Android (Chrome): menú → *Instalar aplicación*. iPhone (Safari): *Compartir 
 
 ## Notificaciones push
 
-- Cada quien las activa por dispositivo en **Notificaciones** (o con la invitación del inicio). En iPhone/iPad primero hay que agregar la app a la pantalla de inicio (iOS 16.4+).
+- Cada quien las activa por dispositivo con el interruptor **Push** de la página de Notificaciones. En iPhone/iPad primero hay que agregar la app a la pantalla de inicio (iOS 16.4+).
 - Al crearse una notificación, el trigger `notifications_push` llama con `pg_net` a la Edge Function `send-push`, que manda el aviso a todos los dispositivos de esa persona con Web Push y borra las suscripciones que ya no existen.
 - Las llaves VAPID y el secreto del webhook están en **Supabase Vault** (`push_vapid_public`, `push_vapid_private`, `push_hook_secret`, `push_function_url`), no en el repositorio. La llave pública también está en `src/features/push/push.ts`.
 - El service worker muestra la notificación y abre la app en la página correcta (`public/push-sw.js`).

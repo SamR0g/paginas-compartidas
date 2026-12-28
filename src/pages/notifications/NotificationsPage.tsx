@@ -5,7 +5,7 @@ import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Spinner } from '@/components/ui/Spinner'
 import { describeNotification } from '@/features/notifications/describe'
 import { useClearNotifications, useMarkRead, useNotifications } from '@/features/notifications/hooks'
-import { PushCard } from '@/features/push/PushCard'
+import { PushToggle } from '@/features/push/PushToggle'
 import { cn } from '@/utils/cn'
 import { timeAgo } from '@/utils/format'
 
@@ -20,8 +20,11 @@ export function NotificationsPage() {
   return (
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Notificaciones</p>
+        <div className="w-full">
+          <div className="flex items-center justify-between gap-3">
+            <p className="eyebrow">Notificaciones</p>
+            <PushToggle userId={profile.id} />
+          </div>
           <h1 className="mt-2 text-4xl sm:text-5xl">Lo que pasa en el club</h1>
         </div>
         {(list.data?.length ?? 0) > 0 && (
@@ -35,8 +38,6 @@ export function NotificationsPage() {
           </div>
         )}
       </header>
-
-      <PushCard userId={profile.id} />
 
       {list.isLoading ? (
         <Spinner />
