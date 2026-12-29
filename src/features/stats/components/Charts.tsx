@@ -51,8 +51,8 @@ export function BarList({ rows, empty = 'Sin datos todavía.' }: { rows: { name:
       {rows.map((r) => (
         <li key={r.name}>
           <div className="mb-1 flex justify-between gap-3 text-sm">
-            <span className="truncate">{r.name}</span>
-            <span className="font-medium tabular-nums">{r.count}</span>
+            <span className="min-w-0 truncate">{r.name}</span>
+            <span className="shrink-0 font-medium tabular-nums">{r.count}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-sunken">
             <div className="h-full rounded-full bg-forest" style={{ width: `${(r.count / max) * 100}%` }} />

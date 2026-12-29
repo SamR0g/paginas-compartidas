@@ -124,7 +124,7 @@ export function HomePage() {
             {summary.reading.length === 0 ? (
               <p className="text-sm text-ink-soft">No estás leyendo nada ahora. <Link to="/libros" className="text-forest underline underline-offset-4">Elige un libro del catálogo</Link>.</p>
             ) : (
-              <ul className="grid gap-3 md:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {summary.reading.slice(0, 4).map((e) => {
                   const percent = progressPercent(e.current_page, e.book.page_count)
                   return (

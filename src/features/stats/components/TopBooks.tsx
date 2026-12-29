@@ -14,7 +14,7 @@ export function TopBooks({ books, metric }: { books: StatBook[]; metric: 'reader
             <span className="w-5 text-center font-serif text-lg text-bronze">{i + 1}</span>
             <BookCover title={b.title} url={b.cover_url} className="w-10 shrink-0" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium">{b.title}</span>
+              <span className="line-clamp-2 font-medium leading-snug">{b.title}</span>
               <span className="block truncate text-sm text-ink-soft">{b.authors.join(', ')}</span>
             </span>
             <span className="shrink-0 text-sm font-medium tabular-nums">

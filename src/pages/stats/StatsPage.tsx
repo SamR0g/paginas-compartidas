@@ -52,7 +52,7 @@ export function StatsPage() {
   const s = stats.data
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Estadísticas</p>
@@ -68,7 +68,7 @@ export function StatsPage() {
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-bronze text-forest-ink">
           <Sparkles className="size-6" aria-hidden />
         </span>
-        <span>
+        <span className="min-w-0">
           <span className="block font-serif text-xl">Nuestro año entre páginas {year}</span>
           <span className="block text-sm text-ink-soft">El resumen del club, de diapositiva en diapositiva.</span>
         </span>
@@ -87,7 +87,7 @@ export function StatsPage() {
             <Kpi value={s.avg_rating ?? '—'} label="calificación media" />
           </div>
 
-          <Card className="space-y-3">
+          <Card className="min-w-0 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-2xl">Evolución mensual</h2>
               <div className="flex gap-1 rounded-full bg-sunken p-1 text-sm">
@@ -106,27 +106,27 @@ export function StatsPage() {
             <MonthlyChart values={s.monthly.map((m) => m[metric])} unit={metric === 'books' ? 'libros' : 'páginas'} />
           </Card>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            <Card className="space-y-4">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <Card className="min-w-0 space-y-4">
               <h2 className="text-2xl">Los más leídos</h2>
               <TopBooks books={s.top_books} metric="readers" />
             </Card>
-            <Card className="space-y-4">
+            <Card className="min-w-0 space-y-4">
               <h2 className="text-2xl">Los mejor calificados</h2>
               <TopBooks books={s.best_rated} metric="rating" />
             </Card>
-            <Card className="space-y-4">
+            <Card className="min-w-0 space-y-4">
               <h2 className="text-2xl">Géneros populares</h2>
               <BarList rows={s.genres} />
               {s.genres.length > 0 && s.genres.every((g) => g.name === 'Sin género') && (
                 <p className="text-xs text-ink-soft">Asigna un género a tus libros (editar libro) para ver esta gráfica completa.</p>
               )}
             </Card>
-            <Card className="space-y-4">
+            <Card className="min-w-0 space-y-4">
               <h2 className="text-2xl">Autores más leídos</h2>
               <BarList rows={s.authors} />
             </Card>
-            <Card className="space-y-4">
+            <Card className="min-w-0 space-y-4">
               <h2 className="text-2xl">Integrantes más activos</h2>
               <p className="text-xs text-ink-soft">Publicaciones, comentarios y asistencia a reuniones.</p>
               {s.top_members.length === 0 ? (
@@ -135,7 +135,7 @@ export function StatsPage() {
                 <ul className="space-y-1">{s.top_members.map((m, i) => <Member key={m.id} m={m} rank={i + 1} />)}</ul>
               )}
             </Card>
-            <Card className="space-y-4">
+            <Card className="min-w-0 space-y-4">
               <h2 className="text-2xl">Reuniones y retos</h2>
               <BarList rows={s.meetings.map((m) => ({ name: `${m.title} · ${formatDateOnly(m.starts_at.slice(0, 10))}`, count: m.going }))} empty="Sin reuniones este año." />
               {s.challenges.length > 0 && (
